@@ -9,8 +9,12 @@ pub mod price_check;
 use std::sync::Arc;
 use std::time::Duration;
 
+use error::IpcError;
 use overlay_shell::hit_test::{physical_to_logical, HitRect};
 use overlay_shell::hotkeys;
+use overlay_shell::storage::{
+    validate_layouts, validate_settings, AppSettings, ConfigStore, WidgetLayout,
+};
 use overlay_shell::window_tracker::{
     compute_window_state, create_platform_tracker, OverlayWindowState, PhysicalRect,
 };
@@ -35,11 +39,110 @@ fn get_window_state(state: State<'_, OverlayRuntimeState>) -> OverlayWindowState
 }
 
 #[tauri::command]
+fn get_settings(state: State<'_, OverlayRuntimeState>) -> AppSettings {
+    state
+        .settings
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+fn update_settings(
+    settings: AppSettings,
+    app: AppHandle,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<AppSettings, IpcError> {
+    let validated = validate_settings(&settings).map_err(IpcError::from)?;
+    let persisted = if let Some(store) = state.config_store.lock().ok().and_then(|g| g.clone()) {
+        store.save_settings(&validated).map_err(IpcError::from)?
+    } else {
+        validated
+    };
+
+    let hotkeys_changed = state
+        .hotkeys
+        .lock()
+        .map(|g| *g != persisted.hotkeys)
+        .unwrap_or(true);
+
+    if let Ok(mut guard) = state.settings.lock() {
+        *guard = persisted.clone();
+    }
+    if let Ok(mut guard) = state.hotkeys.lock() {
+        *guard = persisted.hotkeys.clone();
+    }
+
+    let overlay_hwnd = state.overlay_hwnd.lock().ok().and_then(|g| *g);
+    let game = state.tracker.find_game_window();
+    let foreground = state.tracker.foreground_hwnd();
+    let next_state =
+        compute_window_state(game.as_ref(), foreground, overlay_hwnd, persisted.demo_mode);
+
+    if let Ok(mut guard) = state.window_state.lock() {
+        *guard = next_state.clone();
+    }
+
+    if let Some(window) = app.get_webview_window("overlay") {
+        apply_window_visibility(&window, next_state.overlay_visible);
+    }
+
+    if hotkeys_changed {
+        let was_registered = state.hotkeys_registered.lock().map(|g| *g).unwrap_or(false);
+        if was_registered {
+            hotkeys::unregister_all(&app);
+            if let Ok(mut guard) = state.hotkeys_registered.lock() {
+                *guard = false;
+            }
+        }
+    }
+
+    sync_hotkeys(&app, &state, next_state.overlay_visible);
+    let _ = app.emit(WINDOW_STATE_EVENT, &next_state);
+    Ok(persisted)
+}
+
+#[tauri::command]
+fn get_layouts(state: State<'_, OverlayRuntimeState>) -> Vec<WidgetLayout> {
+    state
+        .layouts
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_else(|_| overlay_shell::storage::default_layouts())
+}
+
+#[tauri::command]
+fn save_layouts(
+    layouts: Vec<WidgetLayout>,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<WidgetLayout>, IpcError> {
+    let validated = validate_layouts(&layouts).map_err(IpcError::from)?;
+    let persisted = if let Some(store) = state.config_store.lock().ok().and_then(|g| g.clone()) {
+        store.save_layouts(&validated).map_err(IpcError::from)?
+    } else {
+        validated
+    };
+
+    if let Ok(mut guard) = state.layouts.lock() {
+        *guard = persisted.clone();
+    }
+
+    Ok(persisted)
+}
+
+#[tauri::command]
 fn set_demo_mode(
     enabled: bool,
     app: AppHandle,
     state: State<'_, OverlayRuntimeState>,
 ) -> OverlayWindowState {
+    if let Ok(mut settings_guard) = state.settings.lock() {
+        settings_guard.demo_mode = enabled;
+        if let Some(store) = state.config_store.lock().ok().and_then(|g| g.clone()) {
+            let _ = store.save_settings(&settings_guard);
+        }
+    }
+
     let overlay_hwnd = state.overlay_hwnd.lock().ok().and_then(|g| *g);
     let game = state.tracker.find_game_window();
     let foreground = state.tracker.foreground_hwnd();
@@ -245,6 +348,33 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(runtime_state)
         .setup(|app| {
+            let config_dir = app
+                .path()
+                .app_data_dir()
+                .unwrap_or_else(|_| std::path::PathBuf::from("."));
+            let store = ConfigStore::new(config_dir);
+            let loaded_settings = store.load_settings();
+            let loaded_layouts = store.load_layouts();
+
+            {
+                let runtime = app.state::<OverlayRuntimeState>();
+                if let Ok(mut guard) = runtime.config_store.lock() {
+                    *guard = Some(store);
+                }
+                if let Ok(mut guard) = runtime.settings.lock() {
+                    *guard = loaded_settings.clone();
+                }
+                if let Ok(mut guard) = runtime.layouts.lock() {
+                    *guard = loaded_layouts;
+                }
+                if let Ok(mut guard) = runtime.hotkeys.lock() {
+                    *guard = loaded_settings.hotkeys.clone();
+                }
+                if let Ok(mut guard) = runtime.window_state.lock() {
+                    guard.demo_mode = loaded_settings.demo_mode;
+                };
+            }
+
             if let Some(window) = app.get_webview_window("overlay") {
                 let _ = window.set_ignore_cursor_events(true);
                 if let Ok(mut engine) = app.state::<OverlayRuntimeState>().hit_test.lock() {
@@ -265,7 +395,7 @@ pub fn run() {
                 }
 
                 let runtime = app.state::<OverlayRuntimeState>();
-                sync_hotkeys(app.handle(), &runtime, true);
+                sync_hotkeys(app.handle(), &runtime, loaded_settings.demo_mode);
 
                 spawn_window_monitor(app.handle().clone(), window.clone());
                 spawn_hit_test_loop(app.handle().clone(), window);
@@ -275,6 +405,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             health_check,
             get_window_state,
+            get_settings,
+            update_settings,
+            get_layouts,
+            save_layouts,
             set_demo_mode,
             set_hit_rects,
             set_overlay_interactive
