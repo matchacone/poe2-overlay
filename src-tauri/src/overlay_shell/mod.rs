@@ -1,4 +1,11 @@
+#[cfg(windows)]
+pub mod win32;
+pub mod window_tracker;
+
+use std::sync::{Arc, Mutex};
+
 use serde::{Deserialize, Serialize};
+use window_tracker::{OverlayWindowState, WindowTracker};
 
 pub const MODULE_IDS: [&str; 6] = [
     "overlay-shell",
@@ -16,6 +23,24 @@ pub struct HealthStatus {
     pub version: String,
     pub status: String,
     pub modules: Vec<String>,
+}
+
+pub struct OverlayRuntimeState {
+    pub window_state: Mutex<OverlayWindowState>,
+    pub last_game_hwnd: Mutex<Option<isize>>,
+    pub overlay_hwnd: Mutex<Option<isize>>,
+    pub tracker: Arc<dyn WindowTracker>,
+}
+
+impl OverlayRuntimeState {
+    pub fn new(tracker: Arc<dyn WindowTracker>) -> Self {
+        Self {
+            window_state: Mutex::new(OverlayWindowState::default()),
+            last_game_hwnd: Mutex::new(None),
+            overlay_hwnd: Mutex::new(None),
+            tracker,
+        }
+    }
 }
 
 pub fn build_health_status() -> HealthStatus {

@@ -73,13 +73,13 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Create an OS-agnostic `WindowTracker` trait in Rust with a `#[cfg(windows)]` implementation that locates the PoE 2 client window, computes DPI-accurate client bounds, tracks foreground focus, and emits `overlay://window-state` events to auto-hide on Alt-Tab.
 
 **Acceptance criteria:**
-- [ ] Overlay resizes/positions accurately over PoE 2 in both Windowed Fullscreen and Windowed modes (and respects DPI scaling).
-- [ ] When PoE 2 loses focus (and Demo Mode is off), the overlay hides automatically; refocusing restores it.
-- [ ] Unit tests using a mock `WindowTracker` verify state transitions (found/lost/Alt-Tab/Demo Mode override).
+- [x] Overlay resizes/positions accurately over PoE 2 in both Windowed Fullscreen and Windowed modes (and respects DPI scaling).
+- [x] When PoE 2 loses focus (and Demo Mode is off), the overlay hides automatically; refocusing restores it.
+- [x] Unit tests using a mock `WindowTracker` verify state transitions (found/lost/Alt-Tab/Demo Mode override).
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::window_tracker`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::window_tracker`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
 - [ ] Manual check: Test with a target window / PoE 2 across Alt-Tab and monitor move.
 
 **Dependencies:** Task 1
