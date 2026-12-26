@@ -1,0 +1,24 @@
+{
+  "id": "poe2-native-dark",
+  "name": "PoE 2 Native Dark",
+  "description": "Obsidian and charcoal panels with muted gold accents tailored to blend seamlessly with Path of Exile 2.",
+  "version": 1,
+  "tokens": {
+    "--poe-surface": "rgba(13, 14, 17, 0.91)",
+    "--poe-surface-elevated": "rgba(22, 24, 29, 0.95)",
+    "--poe-surface-subtle": "rgba(30, 33, 41, 0.78)",
+    "--poe-border": "rgba(201, 162, 94, 0.35)",
+    "--poe-border-strong": "rgba(201, 162, 94, 0.65)",
+    "--poe-accent": "#c9a25e",
+    "--poe-accent-bright": "#e3c382",
+    "--poe-text": "#eae4d7",
+    "--poe-text-muted": "#a49f93",
+    "--poe-good": "#4fa87a",
+    "--poe-warn": "#d99b43",
+    "--poe-bad": "#b84a45",
+    "--poe-shadow": "0 12px 32px rgba(0, 0, 0, 0.65)",
+    "--poe-radius": "6px",
+    "--poe-font-ui": "\"Inter\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+    "--poe-font-heading": "\"Cinzel\", \"Georgia\", \"Times New Roman\", serif"
+  }
+}

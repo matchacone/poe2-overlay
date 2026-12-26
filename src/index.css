@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+:root {
+  --poe-surface: rgba(13, 14, 17, 0.91);
+  --poe-surface-elevated: rgba(22, 24, 29, 0.95);
+  --poe-surface-subtle: rgba(30, 33, 41, 0.78);
+  --poe-border: rgba(201, 162, 94, 0.35);
+  --poe-border-strong: rgba(201, 162, 94, 0.65);
+  --poe-accent: #c9a25e;
+  --poe-accent-bright: #e3c382;
+  --poe-text: #eae4d7;
+  --poe-text-muted: #a49f93;
+  --poe-good: #4fa87a;
+  --poe-warn: #d99b43;
+  --poe-bad: #b84a45;
+  --poe-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  --poe-radius: 6px;
+  --poe-font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --poe-font-heading: "Cinzel", "Georgia", "Times New Roman", serif;
+}
+
 html,
 body,
 #root {
@@ -9,6 +28,28 @@ body,
   padding: 0;
   background: transparent;
   overflow: hidden;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--poe-font-ui);
+  color: var(--poe-text);
   -webkit-font-smoothing: antialiased;
+}
+
+.poe-panel {
+  background-color: var(--poe-surface);
+  border: 1px solid var(--poe-border);
+  border-radius: var(--poe-radius);
+  box-shadow: var(--poe-shadow);
+  color: var(--poe-text);
+  backdrop-filter: blur(8px);
+}
+
+.poe-panel-elevated {
+  background-color: var(--poe-surface-elevated);
+}
+
+.poe-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.poe-heading {
+  font-family: var(--poe-font-heading);
 }
