@@ -38,13 +38,13 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Implement the `--poe-*` CSS custom property architecture with both built-in presets (**PoE 2 Native Dark** default and **Clean Minimal Dark**), tabular numeral typography helpers, and a Demo Mode shell with a sample-backdrop toggle so all widgets can be designed and verified without PoE 2 installed.
 
 **Acceptance criteria:**
-- [ ] Both `data/themes/poe2-native-dark.json` and `data/themes/clean-minimal-dark.json` load and apply instantly via CSS custom properties.
-- [ ] Demo Mode displays an optional dark game-like backdrop and floating control pill to switch themes and simulate overlay states.
-- [ ] Vitest unit tests confirm theme JSON validation and token application.
+- [x] Both `data/themes/poe2-native-dark.json` and `data/themes/clean-minimal-dark.json` load and apply instantly via CSS custom properties.
+- [x] Demo Mode displays an optional dark game-like backdrop and floating control pill to switch themes and simulate overlay states.
+- [x] Vitest unit tests confirm theme JSON validation and token application.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run`
-- [ ] Build succeeds: `npm run build`
+- [x] Tests pass: `npm run test -- --run`
+- [x] Build succeeds: `npm run build`
 - [ ] Manual check: Toggle between PoE 2 Native Dark and Clean Minimal Dark in Demo Mode and confirm crisp contrast over dark/bright backgrounds.
 
 **Dependencies:** Task 1
