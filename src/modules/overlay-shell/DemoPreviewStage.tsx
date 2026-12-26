@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowRightLeft, Layers, Scale, Tag } from 'lucide-react';
+import { ArrowRightLeft, Scale, Tag } from 'lucide-react';
 import { setOverlayInteractive } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 
@@ -31,7 +31,7 @@ export function DemoPreviewStage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [simulatedState, setSimulatedState]);
 
-  if (simulatedState === 'idle') {
+  if (simulatedState === 'idle' || simulatedState === 'edit-layout') {
     return null;
   }
 
@@ -164,23 +164,6 @@ export function DemoPreviewStage() {
           </p>
           <p className="mt-2 text-[10px] text-[var(--poe-text-muted)]">
             Press Esc to return focus to PoE 2.
-          </p>
-        </section>
-      ) : null}
-
-      {simulatedState === 'edit-layout' ? (
-        <section
-          className="pointer-events-auto flex w-full max-w-2xl flex-col items-center justify-center rounded border border-dashed border-[var(--poe-border-strong)] bg-[var(--poe-surface)]/75 p-8 text-center text-xs backdrop-blur-sm"
-          data-testid="demo-preview-edit-layout"
-          data-hit-rect="preview-edit-layout"
-        >
-          <Layers className="mb-2 h-5 w-5 text-[var(--poe-accent)]" />
-          <h2 className="poe-heading text-sm font-semibold text-[var(--poe-accent-bright)]">
-            Edit Layout Mode Preview
-          </h2>
-          <p className="mt-1 max-w-md text-[var(--poe-text-muted)]">
-            Draggable HUD widgets, pinning, opacity, and scale controls attach here in Phase 1
-            (Task 5). Press Esc to return focus to PoE 2.
           </p>
         </section>
       ) : null}

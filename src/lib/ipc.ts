@@ -1,10 +1,12 @@
 import { invoke, type InvokeArgs } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
+  AppSettings,
   HealthStatus,
   HitRect,
   HotkeyEventPayload,
   OverlayWindowState,
+  WidgetLayout,
 } from '@/types/contracts';
 
 export function isTauriRuntime(): boolean {
@@ -21,6 +23,34 @@ export async function healthCheck(): Promise<HealthStatus> {
 
 export async function getWindowState(): Promise<OverlayWindowState> {
   return invokeCommand<OverlayWindowState>('get_window_state');
+}
+
+export async function getSettings(): Promise<AppSettings | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<AppSettings>('get_settings');
+}
+
+export async function updateSettings(settings: AppSettings): Promise<AppSettings | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<AppSettings>('update_settings', { settings });
+}
+
+export async function getLayouts(): Promise<WidgetLayout[] | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<WidgetLayout[]>('get_layouts');
+}
+
+export async function saveLayouts(layouts: WidgetLayout[]): Promise<WidgetLayout[] | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<WidgetLayout[]>('save_layouts', { layouts });
 }
 
 export async function setDemoMode(enabled: boolean): Promise<OverlayWindowState | null> {

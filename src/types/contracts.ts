@@ -42,10 +42,51 @@ export interface HitRect {
   height: number;
 }
 
+export interface ViewportSize {
+  width: number;
+  height: number;
+}
+
 export type HotkeyAction = 'priceCheck' | 'currencyExchange' | 'gearCompare' | 'editLayout';
 
 export interface HotkeyEventPayload {
   action: HotkeyAction;
+}
+
+export interface HotkeyBindings {
+  priceCheck: string;
+  currencyExchange: string;
+  gearCompare: string;
+  editLayout: string;
+}
+
+export interface CacheTtlSettings {
+  currency: number;
+  uniques: number;
+}
+
+export interface AppSettings {
+  league: string | null;
+  demoMode: boolean;
+  activeThemeId: string;
+  activeProfileId: string;
+  hotkeys: HotkeyBindings;
+  tickerPairs: Array<[string, string]>;
+  displayCurrency: 'exalted' | 'divine';
+  cacheTtlSeconds: CacheTtlSettings;
+  customCss: string;
+}
+
+export interface WidgetLayout {
+  id: string;
+  enabled: boolean;
+  pinned: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height?: number | null;
+  opacity: number;
+  scale: number;
 }
 
 export const REQUIRED_THEME_TOKENS = [

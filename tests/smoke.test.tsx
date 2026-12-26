@@ -2,13 +2,15 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
 import { useOverlayStore } from '@/lib/store';
-import { DEFAULT_THEME_ID } from '@/modules/overlay-shell';
+import { DEFAULT_THEME_ID, cloneDefaultLayouts } from '@/modules/overlay-shell';
 
-describe('App Demo Mode, themes, and hit-rect shell', () => {
+describe('App Demo Mode, themes, layout, and hit-rect shell', () => {
   beforeEach(() => {
     useOverlayStore.setState({
       health: null,
       windowState: null,
+      settings: null,
+      layouts: cloneDefaultLayouts(),
       demoMode: true,
       activeThemeId: DEFAULT_THEME_ID,
       demoBackdrop: 'transparent',
@@ -17,12 +19,14 @@ describe('App Demo Mode, themes, and hit-rect shell', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('applies default PoE 2 Native Dark theme and marks toolbar as hit-rect', () => {
+  it('applies default PoE 2 Native Dark theme and renders draggable toolbar hit-rect', () => {
     render(<App />);
 
+    const frame = screen.getByTestId('widget-frame-toolbar');
+    expect(frame).toHaveAttribute('data-hit-rect', 'toolbar');
+    expect(screen.getByRole('button', { name: 'Drag toolbar' })).toBeInTheDocument();
+
     const pill = screen.getByTestId('overlay-status-pill');
-    expect(pill).toBeInTheDocument();
-    expect(pill).toHaveAttribute('data-hit-rect', 'toolbar');
     expect(pill).toHaveTextContent('poe2-overlay v0.1.0');
     expect(screen.getByRole('button', { name: 'Demo' })).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.dataset.theme).toBe('poe2-native-dark');
@@ -52,17 +56,15 @@ describe('App Demo Mode, themes, and hit-rect shell', () => {
     expect(screen.queryByTestId('demo-backdrop')).not.toBeInTheDocument();
   });
 
-  it('toggles dark and bright demo backdrops', () => {
+  it('opens Edit Layout mode with controls and resets on Escape', () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
-    expect(screen.getByTestId('demo-backdrop')).toHaveAttribute('data-backdrop', 'dark-scene');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    expect(screen.getByTestId('edit-layout-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('widget-controls-toolbar')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bright' }));
-    expect(screen.getByTestId('demo-backdrop')).toHaveAttribute('data-backdrop', 'bright-scene');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Transparent' }));
-    expect(screen.queryByTestId('demo-backdrop')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('edit-layout-bar')).not.toBeInTheDocument();
   });
 
   it('shows simulated preview cards with hit-rect markers and resets on Escape', () => {

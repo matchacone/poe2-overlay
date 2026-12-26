@@ -2,6 +2,22 @@ export const OVERLAY_SHELL_MODULE_ID = 'overlay-shell' as const;
 
 export { DemoPreviewStage } from './DemoPreviewStage';
 export { DemoToolbar } from './DemoToolbar';
+export { EditLayoutOverlay } from './EditLayoutOverlay';
+export { WidgetFrame } from './WidgetFrame';
+export {
+  DEFAULT_WIDGET_LAYOUTS,
+  MAX_WIDGET_OPACITY,
+  MAX_WIDGET_SCALE,
+  MIN_WIDGET_OPACITY,
+  MIN_WIDGET_SCALE,
+  clampOpacity,
+  clampScale,
+  clampWidgetPosition,
+  cloneDefaultLayouts,
+  mergeWithDefaultLayouts,
+  parseLayoutsJson,
+  serializeLayouts,
+} from './layout';
 export {
   BUILTIN_THEMES,
   DEFAULT_THEME_ID,

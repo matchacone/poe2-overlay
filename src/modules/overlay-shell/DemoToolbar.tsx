@@ -1,5 +1,6 @@
-import { X } from 'lucide-react';
-import { setDemoMode as setDemoModeIpc } from '@/lib/ipc';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import { GripVertical, X } from 'lucide-react';
+import { setDemoMode as setDemoModeIpc, updateSettings } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import { BUILTIN_THEMES } from '@/modules/overlay-shell/themes';
 import type { DemoBackdropMode, OverlayPreviewState } from '@/types/contracts';
@@ -26,6 +27,7 @@ const PREVIEW_STATES: ReadonlyArray<{ id: OverlayPreviewState; label: string }> 
 interface DemoToolbarProps {
   inTauri: boolean;
   onClose: () => void;
+  onDragStart?: (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
 function toggleClass(active: boolean): string {
@@ -34,15 +36,17 @@ function toggleClass(active: boolean): string {
     : 'border-transparent bg-transparent text-[var(--poe-text-muted)] hover:bg-[var(--poe-surface-subtle)] hover:text-[var(--poe-text)]';
 }
 
-export function DemoToolbar({ inTauri, onClose }: DemoToolbarProps) {
+export function DemoToolbar({ inTauri, onClose, onDragStart }: DemoToolbarProps) {
   const health = useOverlayStore((s) => s.health);
   const windowState = useOverlayStore((s) => s.windowState);
+  const settings = useOverlayStore((s) => s.settings);
   const demoMode = useOverlayStore((s) => s.demoMode);
   const activeThemeId = useOverlayStore((s) => s.activeThemeId);
   const demoBackdrop = useOverlayStore((s) => s.demoBackdrop);
   const simulatedState = useOverlayStore((s) => s.simulatedState);
   const setDemoMode = useOverlayStore((s) => s.setDemoMode);
   const setWindowState = useOverlayStore((s) => s.setWindowState);
+  const setSettings = useOverlayStore((s) => s.setSettings);
   const setActiveThemeId = useOverlayStore((s) => s.setActiveThemeId);
   const setDemoBackdrop = useOverlayStore((s) => s.setDemoBackdrop);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
@@ -54,11 +58,23 @@ export function DemoToolbar({ inTauri, onClose }: DemoToolbarProps) {
       setDemoBackdrop('transparent');
       setSimulatedState('idle');
     }
+    if (settings) {
+      setSettings({ ...settings, demoMode: next });
+    }
     void setDemoModeIpc(next).then((updated) => {
       if (updated) {
         setWindowState(updated);
       }
     });
+  };
+
+  const handleThemeChange = (themeId: string) => {
+    setActiveThemeId(themeId);
+    if (settings) {
+      const updated = { ...settings, activeThemeId: themeId };
+      setSettings(updated);
+      void updateSettings(updated);
+    }
   };
 
   const gameLabel =
@@ -68,10 +84,20 @@ export function DemoToolbar({ inTauri, onClose }: DemoToolbarProps) {
 
   return (
     <div
-      className="poe-panel pointer-events-auto flex flex-wrap items-center gap-2 px-3 py-2 text-xs"
+      className="poe-panel pointer-events-auto flex flex-nowrap items-center gap-2 whitespace-nowrap px-2.5 py-2 text-xs"
       data-testid="overlay-status-pill"
-      data-hit-rect="toolbar"
     >
+      <button
+        type="button"
+        onPointerDown={onDragStart}
+        aria-label="Drag toolbar"
+        title="Drag to move toolbar"
+        className="flex cursor-grab items-center rounded p-0.5 text-[var(--poe-text-muted)] transition-colors hover:bg-[var(--poe-surface-subtle)] hover:text-[var(--poe-accent-bright)] active:cursor-grabbing"
+        style={{ touchAction: 'none' }}
+      >
+        <GripVertical className="h-3.5 w-3.5" />
+      </button>
+
       <div className="flex items-center gap-2 pr-1">
         <span
           className="inline-block h-2 w-2 rounded-full"
@@ -112,7 +138,7 @@ export function DemoToolbar({ inTauri, onClose }: DemoToolbarProps) {
                   key={theme.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setActiveThemeId(theme.id)}
+                  onClick={() => handleThemeChange(theme.id)}
                   className={`rounded border px-2 py-0.5 transition-colors ${toggleClass(active)}`}
                 >
                   {THEME_LABELS[theme.id] ?? theme.name}

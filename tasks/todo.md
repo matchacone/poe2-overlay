@@ -123,13 +123,13 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Implement `settings.json` and `layout.json` persistence in the Tauri app data directory, plus a React Edit Layout mode supporting drag-and-drop repositioning, pinning, opacity/scale sliders, and viewport bounds clamping.
 
 **Acceptance criteria:**
-- [ ] Widgets drag smoothly in Edit Layout mode, clamp inside viewport bounds, and persist position/pin/opacity/scale across app restarts.
-- [ ] `get_settings`/`update_settings` and `get_layouts`/`save_layouts` IPC commands validate input and recover gracefully from corrupt JSON.
-- [ ] Vitest tests cover bounds clamping and layout serialization.
+- [x] Widgets drag smoothly in Edit Layout mode, clamp inside viewport bounds, and persist position/pin/opacity/scale across app restarts.
+- [x] `get_settings`/`update_settings` and `get_layouts`/`save_layouts` IPC commands validate input and recover gracefully from corrupt JSON.
+- [x] Vitest tests cover bounds clamping and layout serialization.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::storage`
-- [ ] Build succeeds: `npm run build`
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::storage`
+- [x] Build succeeds: `npm run build`
 - [ ] Manual check: Move a widget in Edit Layout mode, restart the app in Demo Mode, confirm position persists.
 
 **Dependencies:** Task 2, Task 4

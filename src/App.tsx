@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
+  getLayouts,
+  getSettings,
   getWindowState,
   healthCheck,
   isTauriRuntime,
@@ -11,8 +13,11 @@ import { useOverlayStore } from '@/lib/store';
 import {
   DemoPreviewStage,
   DemoToolbar,
+  EditLayoutOverlay,
+  WidgetFrame,
   applyThemePack,
   getThemeById,
+  mergeWithDefaultLayouts,
   useHitRects,
 } from '@/modules/overlay-shell';
 import type { DemoBackdropMode, HotkeyAction, OverlayPreviewState } from '@/types/contracts';
@@ -35,8 +40,13 @@ export function App() {
   const demoMode = useOverlayStore((s) => s.demoMode);
   const activeThemeId = useOverlayStore((s) => s.activeThemeId);
   const demoBackdrop = useOverlayStore((s) => s.demoBackdrop);
+  const simulatedState = useOverlayStore((s) => s.simulatedState);
   const setHealth = useOverlayStore((s) => s.setHealth);
   const setWindowState = useOverlayStore((s) => s.setWindowState);
+  const setSettings = useOverlayStore((s) => s.setSettings);
+  const setLayouts = useOverlayStore((s) => s.setLayouts);
+  const setDemoMode = useOverlayStore((s) => s.setDemoMode);
+  const setActiveThemeId = useOverlayStore((s) => s.setActiveThemeId);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
   const inTauri = isTauriRuntime();
 
@@ -72,6 +82,28 @@ export function App() {
         console.error('get_window_state failed:', err);
       });
 
+    void getSettings()
+      .then((loaded) => {
+        if (!cancelled && loaded) {
+          setSettings(loaded);
+          setDemoMode(loaded.demoMode);
+          setActiveThemeId(loaded.activeThemeId);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('get_settings failed:', err);
+      });
+
+    void getLayouts()
+      .then((loaded) => {
+        if (!cancelled && loaded) {
+          setLayouts(mergeWithDefaultLayouts(loaded));
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('get_layouts failed:', err);
+      });
+
     let unlistenWindow: (() => void) | undefined;
     let unlistenHotkey: (() => void) | undefined;
 
@@ -99,7 +131,16 @@ export function App() {
       unlistenWindow?.();
       unlistenHotkey?.();
     };
-  }, [inTauri, setHealth, setWindowState, setSimulatedState]);
+  }, [
+    inTauri,
+    setActiveThemeId,
+    setDemoMode,
+    setHealth,
+    setLayouts,
+    setSettings,
+    setSimulatedState,
+    setWindowState,
+  ]);
 
   const handleClose = () => {
     if (!inTauri) {
@@ -120,11 +161,18 @@ export function App() {
         />
       ) : null}
 
-      <div className="flex w-full justify-end">
-        <DemoToolbar inTauri={inTauri} onClose={handleClose} />
-      </div>
+      <WidgetFrame
+        widgetId="toolbar"
+        label="Toolbar"
+        editMode={simulatedState === 'edit-layout'}
+      >
+        {({ onDragStart }) => (
+          <DemoToolbar inTauri={inTauri} onClose={handleClose} onDragStart={onDragStart} />
+        )}
+      </WidgetFrame>
 
       <DemoPreviewStage />
+      <EditLayoutOverlay />
     </main>
   );
 }
