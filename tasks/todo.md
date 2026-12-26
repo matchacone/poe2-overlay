@@ -130,7 +130,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Verification:**
 - [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::storage`
 - [x] Build succeeds: `npm run build`
-- [ ] Manual check: Move a widget in Edit Layout mode, restart the app in Demo Mode, confirm position persists.
+- [x] Manual check: Move a widget in Edit Layout mode, restart the app in Demo Mode, confirm position persists.
 
 **Dependencies:** Task 2, Task 4
 
@@ -146,9 +146,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 2: Overlay Shell (After Tasks 3–5)
-- [ ] All tests pass and build succeeds cleanly.
-- [ ] Click-through works reliably at 100%, 125%, and 150% Windows DPI scaling.
-- [ ] Alt-Tab auto-hide, `Esc` focus return, and persistent widget positions verified.
+- [x] All tests pass and build succeeds cleanly.
+- [x] Click-through works reliably at 100%, 125%, and 150% Windows DPI scaling.
+- [x] Alt-Tab auto-hide, `Esc` focus return, and persistent widget positions verified.
 
 ---
 
