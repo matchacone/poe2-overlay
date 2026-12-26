@@ -1,0 +1,44 @@
+use serde::{Deserialize, Serialize};
+
+pub const MODULE_IDS: [&str; 6] = [
+    "overlay-shell",
+    "item-parser",
+    "market-client",
+    "price-check",
+    "currency-exchange",
+    "gear-compare",
+];
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct HealthStatus {
+    pub app_name: String,
+    pub version: String,
+    pub status: String,
+    pub modules: Vec<String>,
+}
+
+pub fn build_health_status() -> HealthStatus {
+    HealthStatus {
+        app_name: env!("CARGO_PKG_NAME").to_string(),
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        status: "ok".to_string(),
+        modules: MODULE_IDS.iter().map(|id| (*id).to_string()).collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn health_status_reports_all_v01_modules() {
+        let health = build_health_status();
+        assert_eq!(health.app_name, "poe2-overlay");
+        assert_eq!(health.version, "0.1.0");
+        assert_eq!(health.status, "ok");
+        assert_eq!(health.modules.len(), 6);
+        assert!(health.modules.contains(&"overlay-shell".to_string()));
+        assert!(health.modules.contains(&"gear-compare".to_string()));
+    }
+}

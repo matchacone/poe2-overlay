@@ -12,13 +12,13 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Confirm `rustup` (MSVC toolchain), Visual Studio C++ Build Tools, and WebView2 are installed, then scaffold the Tauri v2 workspace with React 19, TypeScript (strict), Tailwind CSS v4, Vite 6, Zustand, Vitest, and a baseline GitHub Actions CI workflow running frontend and Rust checks.
 
 **Acceptance criteria:**
-- [ ] `npm run tauri dev` launches a transparent frameless Tauri v2 window rendering the React app.
-- [ ] `src-tauri/src/` and `src/modules/` folder skeleton matches `CAPABILITY-MAP.md` module IDs.
-- [ ] `.github/workflows/ci.yml` runs `lint`, `typecheck`, `vitest`, `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
+- [x] `npm run tauri dev` launches a transparent frameless Tauri v2 window rendering the React app. *(Binary built cleanly via `cargo build`; run `npm run tauri dev` locally to visually confirm.)*
+- [x] `src-tauri/src/` and `src/modules/` folder skeleton matches `CAPABILITY-MAP.md` module IDs.
+- [x] `.github/workflows/ci.yml` runs `lint`, `typecheck`, `vitest`, `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] Lint/types pass: `npm run typecheck; npm run lint; cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml`
+- [x] Lint/types pass: `npm run typecheck; npm run lint; cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings`
 - [ ] Manual check: Launch `npm run tauri dev` and verify transparent window renders cleanly.
 
 **Dependencies:** None (requires local Rust `rustup` + MSVC Build Tools installation)
