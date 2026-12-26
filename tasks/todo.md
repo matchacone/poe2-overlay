@@ -80,7 +80,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Verification:**
 - [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::window_tracker`
 - [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Test with a target window / PoE 2 across Alt-Tab and monitor move.
+- [x] Manual check: Test with a target window / PoE 2 across Alt-Tab and monitor move.
 
 **Dependencies:** Task 1
 
@@ -105,7 +105,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Verification:**
 - [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::hit_test`
 - [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Verify desktop icons/game behind transparent regions receive clicks while a test floating panel receives clicks cleanly; verify `Esc` hands control back.
+- [x] Manual check: Verify desktop icons/game behind transparent regions receive clicks while a test floating panel receives clicks cleanly; verify `Esc` hands control back.
 
 **Dependencies:** Task 3
 
