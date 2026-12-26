@@ -96,4 +96,24 @@ describe('layout helpers and WidgetFrame dragging', () => {
     expect(toolbar?.x).toBe(420);
     expect(toolbar?.y).toBe(96);
   });
+
+  it('switches widget scale using discrete preset buttons', () => {
+    render(
+      createElement(WidgetFrame, {
+        widgetId: 'toolbar',
+        label: 'Toolbar',
+        editMode: true,
+        children: () => createElement('div', null, 'Toolbar content'),
+      }),
+    );
+
+    const scale125 = screen.getByRole('button', { name: '125%' });
+    expect(scale125).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(scale125);
+
+    const toolbar = useOverlayStore.getState().layouts.find((w) => w.id === 'toolbar');
+    expect(toolbar?.scale).toBe(1.25);
+    expect(scale125).toHaveAttribute('aria-pressed', 'true');
+  });
 });

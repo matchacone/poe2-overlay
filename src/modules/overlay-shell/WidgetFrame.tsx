@@ -4,11 +4,9 @@ import { saveLayouts, setOverlayInteractive } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import {
   MAX_WIDGET_OPACITY,
-  MAX_WIDGET_SCALE,
   MIN_WIDGET_OPACITY,
-  MIN_WIDGET_SCALE,
+  WIDGET_SCALE_PRESETS,
   clampOpacity,
-  clampScale,
   clampWidgetPosition,
 } from './layout';
 
@@ -231,20 +229,31 @@ export function WidgetFrame({ widgetId, label, editMode, children }: WidgetFrame
             <span>{Math.round(layout.opacity * 100)}%</span>
           </label>
 
-          <label className="poe-tabular flex items-center gap-1.5 text-[var(--poe-text-muted)]">
-            <span>Scale</span>
-            <input
-              type="range"
-              aria-label={`${label} scale`}
-              min={MIN_WIDGET_SCALE}
-              max={MAX_WIDGET_SCALE}
-              step={0.05}
-              value={layout.scale}
-              onChange={(e) => persistPatch({ scale: clampScale(Number(e.target.value)) })}
-              className="w-16 accent-[var(--poe-accent)]"
-            />
-            <span>{Math.round(layout.scale * 100)}%</span>
-          </label>
+          <div
+            className="poe-tabular flex items-center gap-1 text-[var(--poe-text-muted)]"
+            role="group"
+            aria-label={`${label} scale`}
+          >
+            <span className="mr-0.5">Scale</span>
+            {WIDGET_SCALE_PRESETS.map((preset) => {
+              const active = Math.abs(layout.scale - preset) < 0.001;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => persistPatch({ scale: preset })}
+                  className={`rounded border px-1.5 py-0.5 transition-colors ${
+                    active
+                      ? 'border-[var(--poe-border-strong)] bg-[var(--poe-accent)]/20 text-[var(--poe-accent-bright)]'
+                      : 'border-transparent hover:bg-[var(--poe-surface-subtle)] hover:text-[var(--poe-text)]'
+                  }`}
+                >
+                  {Math.round(preset * 100)}%
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : null}
     </div>

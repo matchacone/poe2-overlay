@@ -10,6 +10,7 @@ export {
   MAX_WIDGET_SCALE,
   MIN_WIDGET_OPACITY,
   MIN_WIDGET_SCALE,
+  WIDGET_SCALE_PRESETS,
   clampOpacity,
   clampScale,
   clampWidgetPosition,

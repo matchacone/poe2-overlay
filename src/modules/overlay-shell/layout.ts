@@ -4,6 +4,7 @@ export const MIN_WIDGET_OPACITY = 0.25;
 export const MAX_WIDGET_OPACITY = 1.0;
 export const MIN_WIDGET_SCALE = 0.75;
 export const MAX_WIDGET_SCALE = 1.5;
+export const WIDGET_SCALE_PRESETS = [0.75, 0.9, 1.0, 1.15, 1.25, 1.5] as const;
 
 export const DEFAULT_WIDGET_LAYOUTS: readonly WidgetLayout[] = [
   {
