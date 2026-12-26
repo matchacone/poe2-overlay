@@ -1,14 +1,21 @@
 import { useEffect } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { healthCheck, isTauriRuntime } from '@/lib/ipc';
+import {
+  getWindowState,
+  healthCheck,
+  isTauriRuntime,
+  onHotkeyTriggered,
+  onWindowState,
+} from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import {
   DemoPreviewStage,
   DemoToolbar,
   applyThemePack,
   getThemeById,
+  useHitRects,
 } from '@/modules/overlay-shell';
-import type { DemoBackdropMode } from '@/types/contracts';
+import type { DemoBackdropMode, HotkeyAction, OverlayPreviewState } from '@/types/contracts';
 
 const BACKDROP_STYLES: Record<Exclude<DemoBackdropMode, 'transparent'>, string> = {
   'dark-scene':
@@ -17,12 +24,23 @@ const BACKDROP_STYLES: Record<Exclude<DemoBackdropMode, 'transparent'>, string> 
     'linear-gradient(135deg, #d7cbb8 0%, #ece4d5 48%, #c7b8a0 100%)',
 };
 
+const HOTKEY_TO_STATE: Record<HotkeyAction, OverlayPreviewState> = {
+  priceCheck: 'price-check',
+  currencyExchange: 'currency-exchange',
+  gearCompare: 'gear-compare',
+  editLayout: 'edit-layout',
+};
+
 export function App() {
   const demoMode = useOverlayStore((s) => s.demoMode);
   const activeThemeId = useOverlayStore((s) => s.activeThemeId);
   const demoBackdrop = useOverlayStore((s) => s.demoBackdrop);
   const setHealth = useOverlayStore((s) => s.setHealth);
+  const setWindowState = useOverlayStore((s) => s.setWindowState);
+  const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
   const inTauri = isTauriRuntime();
+
+  useHitRects();
 
   useEffect(() => {
     applyThemePack(getThemeById(activeThemeId));
@@ -44,10 +62,44 @@ export function App() {
         console.error('health_check failed:', err);
       });
 
+    void getWindowState()
+      .then((ws) => {
+        if (!cancelled) {
+          setWindowState(ws);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('get_window_state failed:', err);
+      });
+
+    let unlistenWindow: (() => void) | undefined;
+    let unlistenHotkey: (() => void) | undefined;
+
+    void onWindowState((ws) => {
+      if (!cancelled) {
+        setWindowState(ws);
+      }
+    }).then((fn) => {
+      unlistenWindow = fn;
+    });
+
+    void onHotkeyTriggered(({ action }) => {
+      if (cancelled) {
+        return;
+      }
+      const targetState = HOTKEY_TO_STATE[action];
+      const current = useOverlayStore.getState().simulatedState;
+      setSimulatedState(current === targetState ? 'idle' : targetState);
+    }).then((fn) => {
+      unlistenHotkey = fn;
+    });
+
     return () => {
       cancelled = true;
+      unlistenWindow?.();
+      unlistenHotkey?.();
     };
-  }, [inTauri, setHealth]);
+  }, [inTauri, setHealth, setWindowState, setSimulatedState]);
 
   const handleClose = () => {
     if (!inTauri) {

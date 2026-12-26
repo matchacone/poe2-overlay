@@ -11,3 +11,4 @@ export {
   getThemeById,
   validateThemePack,
 } from './themes';
+export { collectHitRects, useHitRects } from './useHitRects';

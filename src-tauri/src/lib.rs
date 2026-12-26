@@ -9,6 +9,8 @@ pub mod price_check;
 use std::sync::Arc;
 use std::time::Duration;
 
+use overlay_shell::hit_test::{physical_to_logical, HitRect};
+use overlay_shell::hotkeys;
 use overlay_shell::window_tracker::{
     compute_window_state, create_platform_tracker, OverlayWindowState, PhysicalRect,
 };
@@ -51,8 +53,62 @@ fn set_demo_mode(
         apply_window_visibility(&window, next_state.overlay_visible);
     }
 
+    sync_hotkeys(&app, &state, next_state.overlay_visible);
     let _ = app.emit(WINDOW_STATE_EVENT, &next_state);
     next_state
+}
+
+#[tauri::command]
+fn set_hit_rects(rects: Vec<HitRect>, app: AppHandle, state: State<'_, OverlayRuntimeState>) {
+    let transition = {
+        let cursor_local = app
+            .get_webview_window("overlay")
+            .and_then(|window| read_cursor_local(&window, &state));
+
+        state.hit_test.lock().ok().and_then(|mut engine| {
+            engine.set_rects(rects);
+            engine.evaluate_transition(cursor_local)
+        })
+    };
+
+    if let Some(ignore) = transition {
+        if let Some(window) = app.get_webview_window("overlay") {
+            let _ = window.set_ignore_cursor_events(ignore);
+        }
+    }
+}
+
+#[tauri::command]
+fn set_overlay_interactive(
+    interactive: bool,
+    return_focus: Option<bool>,
+    app: AppHandle,
+    state: State<'_, OverlayRuntimeState>,
+) {
+    if let Ok(mut engine) = state.hit_test.lock() {
+        engine.set_force_interactive(interactive);
+        engine.reset_last_state(!interactive);
+    }
+
+    if let Some(window) = app.get_webview_window("overlay") {
+        let _ = window.set_ignore_cursor_events(!interactive);
+        if interactive {
+            let _ = window.set_focus();
+        }
+    }
+
+    if !interactive && return_focus.unwrap_or(false) {
+        if let Some(game_hwnd) = state.last_game_hwnd.lock().ok().and_then(|g| *g) {
+            let _ = state.tracker.focus_window(game_hwnd);
+        }
+    }
+}
+
+fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
+    let cursor = state.tracker.cursor_position()?;
+    let origin = window.outer_position().ok()?;
+    let scale = window.scale_factor().unwrap_or(1.0);
+    Some(physical_to_logical(cursor, (origin.x, origin.y), scale))
 }
 
 fn apply_window_bounds(window: &WebviewWindow, bounds: &PhysicalRect) {
@@ -65,6 +121,24 @@ fn apply_window_visibility(window: &WebviewWindow, visible: bool) {
         let _ = window.show();
     } else {
         let _ = window.hide();
+    }
+}
+
+fn sync_hotkeys(app: &AppHandle, state: &OverlayRuntimeState, should_register: bool) {
+    let already_registered = state.hotkeys_registered.lock().map(|g| *g).unwrap_or(false);
+
+    if should_register && !already_registered {
+        let bindings = state.hotkeys.lock().map(|g| g.clone()).unwrap_or_default();
+        if let Err(err) = hotkeys::register_bindings(app, &bindings) {
+            tracing::warn!("hotkey registration warning: {err}");
+        } else if let Ok(mut guard) = state.hotkeys_registered.lock() {
+            *guard = true;
+        }
+    } else if !should_register && already_registered {
+        hotkeys::unregister_all(app);
+        if let Ok(mut guard) = state.hotkeys_registered.lock() {
+            *guard = false;
+        }
     }
 }
 
@@ -114,12 +188,46 @@ fn spawn_window_monitor(app: AppHandle, window: WebviewWindow) {
                 last_visible = Some(next_state.overlay_visible);
             }
 
+            sync_hotkeys(&app, &runtime, next_state.overlay_visible);
+
             if last_state.as_ref() != Some(&next_state) {
                 if let Ok(mut guard) = runtime.window_state.lock() {
                     *guard = next_state.clone();
                 }
                 let _ = app.emit(WINDOW_STATE_EVENT, &next_state);
                 last_state = Some(next_state);
+            }
+        }
+    });
+}
+
+fn spawn_hit_test_loop(app: AppHandle, window: WebviewWindow) {
+    tauri::async_runtime::spawn(async move {
+        let mut interval = tokio::time::interval(Duration::from_millis(40));
+
+        loop {
+            interval.tick().await;
+
+            let runtime = app.state::<OverlayRuntimeState>();
+            let visible = runtime
+                .window_state
+                .lock()
+                .map(|g| g.overlay_visible)
+                .unwrap_or(false);
+
+            if !visible {
+                continue;
+            }
+
+            let cursor_local = read_cursor_local(&window, &runtime);
+            let transition = runtime
+                .hit_test
+                .lock()
+                .ok()
+                .and_then(|mut engine| engine.evaluate_transition(cursor_local));
+
+            if let Some(ignore) = transition {
+                let _ = window.set_ignore_cursor_events(ignore);
             }
         }
     });
@@ -134,9 +242,15 @@ pub fn run() {
     let runtime_state = OverlayRuntimeState::new(tracker);
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(runtime_state)
         .setup(|app| {
             if let Some(window) = app.get_webview_window("overlay") {
+                let _ = window.set_ignore_cursor_events(true);
+                if let Ok(mut engine) = app.state::<OverlayRuntimeState>().hit_test.lock() {
+                    engine.reset_last_state(true);
+                }
+
                 #[cfg(windows)]
                 {
                     if let Ok(raw_hwnd) = window.hwnd() {
@@ -149,14 +263,21 @@ pub fn run() {
                         }
                     }
                 }
-                spawn_window_monitor(app.handle().clone(), window);
+
+                let runtime = app.state::<OverlayRuntimeState>();
+                sync_hotkeys(app.handle(), &runtime, true);
+
+                spawn_window_monitor(app.handle().clone(), window.clone());
+                spawn_hit_test_loop(app.handle().clone(), window);
             }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             health_check,
             get_window_state,
-            set_demo_mode
+            set_demo_mode,
+            set_hit_rects,
+            set_overlay_interactive
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");

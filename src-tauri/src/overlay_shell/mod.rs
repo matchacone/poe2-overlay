@@ -1,9 +1,13 @@
+pub mod hit_test;
+pub mod hotkeys;
 #[cfg(windows)]
 pub mod win32;
 pub mod window_tracker;
 
 use std::sync::{Arc, Mutex};
 
+use hit_test::HitTestEngine;
+use hotkeys::HotkeyBindings;
 use serde::{Deserialize, Serialize};
 use window_tracker::{OverlayWindowState, WindowTracker};
 
@@ -29,6 +33,9 @@ pub struct OverlayRuntimeState {
     pub window_state: Mutex<OverlayWindowState>,
     pub last_game_hwnd: Mutex<Option<isize>>,
     pub overlay_hwnd: Mutex<Option<isize>>,
+    pub hit_test: Mutex<HitTestEngine>,
+    pub hotkeys: Mutex<HotkeyBindings>,
+    pub hotkeys_registered: Mutex<bool>,
     pub tracker: Arc<dyn WindowTracker>,
 }
 
@@ -38,6 +45,9 @@ impl OverlayRuntimeState {
             window_state: Mutex::new(OverlayWindowState::default()),
             last_game_hwnd: Mutex::new(None),
             overlay_hwnd: Mutex::new(None),
+            hit_test: Mutex::new(HitTestEngine::default()),
+            hotkeys: Mutex::new(HotkeyBindings::default()),
+            hotkeys_registered: Mutex::new(false),
             tracker,
         }
     }

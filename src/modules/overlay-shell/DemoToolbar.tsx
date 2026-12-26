@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { setDemoMode as setDemoModeIpc } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import { BUILTIN_THEMES } from '@/modules/overlay-shell/themes';
 import type { DemoBackdropMode, OverlayPreviewState } from '@/types/contracts';
@@ -35,33 +36,69 @@ function toggleClass(active: boolean): string {
 
 export function DemoToolbar({ inTauri, onClose }: DemoToolbarProps) {
   const health = useOverlayStore((s) => s.health);
+  const windowState = useOverlayStore((s) => s.windowState);
   const demoMode = useOverlayStore((s) => s.demoMode);
   const activeThemeId = useOverlayStore((s) => s.activeThemeId);
   const demoBackdrop = useOverlayStore((s) => s.demoBackdrop);
   const simulatedState = useOverlayStore((s) => s.simulatedState);
+  const setDemoMode = useOverlayStore((s) => s.setDemoMode);
+  const setWindowState = useOverlayStore((s) => s.setWindowState);
   const setActiveThemeId = useOverlayStore((s) => s.setActiveThemeId);
   const setDemoBackdrop = useOverlayStore((s) => s.setDemoBackdrop);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
+
+  const handleToggleMode = () => {
+    const next = !demoMode;
+    setDemoMode(next);
+    if (!next) {
+      setDemoBackdrop('transparent');
+      setSimulatedState('idle');
+    }
+    void setDemoModeIpc(next).then((updated) => {
+      if (updated) {
+        setWindowState(updated);
+      }
+    });
+  };
+
+  const gameLabel =
+    windowState?.gameFound && windowState.bounds
+      ? `PoE 2 ${windowState.bounds.width}×${windowState.bounds.height}`
+      : 'No game';
 
   return (
     <div
       className="poe-panel pointer-events-auto flex flex-wrap items-center gap-2 px-3 py-2 text-xs"
       data-testid="overlay-status-pill"
+      data-hit-rect="toolbar"
     >
       <div className="flex items-center gap-2 pr-1">
         <span
           className="inline-block h-2 w-2 rounded-full"
-          style={{ backgroundColor: 'var(--poe-good)' }}
+          style={{
+            backgroundColor: windowState?.gameFound ? 'var(--poe-good)' : 'var(--poe-warn)',
+          }}
           aria-hidden="true"
         />
         <span className="poe-heading font-semibold tracking-wide text-[var(--poe-accent-bright)]">
           {health ? `${health.appName} v${health.version}` : 'poe2-overlay v0.1.0'}
         </span>
         <span className="poe-tabular text-[var(--poe-text-muted)]">
-          {demoMode ? 'Demo' : 'Live'} •{' '}
-          {health ? `${health.modules.length} modules ready` : 'UI shell'}
+          {gameLabel}
+          {health ? ` • ${health.modules.length} mod` : ''}
         </span>
       </div>
+
+      <span className="h-4 w-px bg-[var(--poe-border)]" aria-hidden="true" />
+
+      <button
+        type="button"
+        aria-pressed={demoMode}
+        onClick={handleToggleMode}
+        className={`rounded border px-2 py-0.5 transition-colors ${toggleClass(demoMode)}`}
+      >
+        {demoMode ? 'Demo' : 'Live'}
+      </button>
 
       {demoMode ? (
         <>

@@ -18,6 +18,36 @@ export interface HealthStatus {
   modules: ModuleId[];
 }
 
+export interface PhysicalRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  scaleFactor: number;
+}
+
+export interface OverlayWindowState {
+  gameFound: boolean;
+  gameFocused: boolean;
+  overlayFocused: boolean;
+  overlayVisible: boolean;
+  demoMode: boolean;
+  bounds: PhysicalRect | null;
+}
+
+export interface HitRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export type HotkeyAction = 'priceCheck' | 'currencyExchange' | 'gearCompare' | 'editLayout';
+
+export interface HotkeyEventPayload {
+  action: HotkeyAction;
+}
+
 export const REQUIRED_THEME_TOKENS = [
   '--poe-surface',
   '--poe-surface-elevated',

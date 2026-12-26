@@ -98,13 +98,13 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Add OS-level `WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE` toggling driven by frontend-reported `HitRect[]`, register configurable global hotkeys (`Ctrl+D`, `Ctrl+E`, `Ctrl+Shift+D`, `Ctrl+Shift+L`), and wire `Esc` to dismiss active popups and return focus to PoE 2.
 
 **Acceptance criteria:**
-- [ ] Empty overlay areas are completely click-through; hovering a reported `HitRect` makes only that widget interactive.
-- [ ] Pressing a registered hotkey emits `overlay://hotkey-triggered` with the corresponding action.
-- [ ] Pressing `Esc` closes active popups, re-enables click-through, and restores foreground focus to PoE 2.
+- [x] Empty overlay areas are completely click-through; hovering a reported `HitRect` makes only that widget interactive.
+- [x] Pressing a registered hotkey emits `overlay://hotkey-triggered` with the corresponding action.
+- [x] Pressing `Esc` closes active popups, re-enables click-through, and restores foreground focus to PoE 2.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::hit_test`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::hit_test`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
 - [ ] Manual check: Verify desktop icons/game behind transparent regions receive clicks while a test floating panel receives clicks cleanly; verify `Esc` hands control back.
 
 **Dependencies:** Task 3
