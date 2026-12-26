@@ -45,7 +45,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Verification:**
 - [x] Tests pass: `npm run test -- --run`
 - [x] Build succeeds: `npm run build`
-- [ ] Manual check: Toggle between PoE 2 Native Dark and Clean Minimal Dark in Demo Mode and confirm crisp contrast over dark/bright backgrounds.
+- [x] Manual check: Toggle between PoE 2 Native Dark and Clean Minimal Dark in Demo Mode and confirm crisp contrast over dark/bright backgrounds.
 
 **Dependencies:** Task 1
 
@@ -61,9 +61,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 1: Foundation (After Tasks 1–2)
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test -- --run`, and `cargo test` all pass.
-- [ ] App launches in Demo Mode and toggles cleanly between both built-in themes.
-- [ ] Review window look & feel with user before starting Phase 1.
+- [x] `npm run typecheck`, `npm run lint`, `npm run test -- --run`, and `cargo test` all pass.
+- [x] App launches in Demo Mode and toggles cleanly between both built-in themes.
+- [x] Review window look & feel with user before starting Phase 1.
 
 ---
 
