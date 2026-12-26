@@ -244,6 +244,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 **Acceptance criteria:**
 - [ ] Fresh aggregator data caches locally with configured TTLs (5 min currency, 10 min uniques, 1 h leagues).
+- [ ] `AppSettings.league` defaults to `null` until chosen via the first-launch prompt.
 - [ ] Network failure or HTTP 500 returns last cached entries with `isStale: true` instead of failing hard.
 - [ ] Mocked HTTP tests verify JSON decoding, TTL expiry, and stale fallback behavior.
 
@@ -264,7 +265,31 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 10: Build Currency Exchange popup converter, 7d sparklines, and new-player tooltips
+### Task 10: Build first-launch challenge league selector prompt
+**Description:** Create a compact `LeaguePromptModal` shown automatically when `AppSettings.league === null`, populated via `get_leagues()` (with offline/fallback entries if unreachable). Selecting a league persists it to `settings.json` and unlocks market features; users can change it later from Settings.
+
+**Acceptance criteria:**
+- [ ] When `settings.league` is `null`, the modal opens once on launch and reports its `HitRect` so it is clickable over the overlay.
+- [ ] Selecting a league saves `settings.league` via `update_settings` and dismisses the modal across future launches.
+- [ ] Offline failure still offers a clear fallback option and retry button without blocking Demo Mode.
+
+**Verification:**
+- [ ] Tests pass: `npm run test -- --run`
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual check: Clear `league` in `settings.json`, launch app, select a league, restart and verify prompt does not reappear.
+
+**Dependencies:** Task 5, Task 9
+
+**Files likely touched:**
+- `src/modules/overlay-shell/LeaguePromptModal.tsx`
+- `src/App.tsx`
+- `tests/league-prompt.test.ts`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+### Task 11: Build Currency Exchange popup converter, 7d sparklines, and new-player tooltips
 **Description:** Implement `convert_currency` backend logic, bundle `data/currency-tooltips.json` with plain-English explanations of common PoE 2 currencies (Exalted, Divine, Chaos, Regal, Alchemy, Orb of Annulment, etc.), and build the interactive Currency Exchange popup (`Ctrl+E`) with swap button, inline SVG 7-day sparklines, staleness badge, and hover tooltips.
 
 **Acceptance criteria:**
@@ -277,7 +302,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Open Currency Exchange popup (`Ctrl+E` or Demo button), convert Divine ↔ Exalted, hover tooltips.
 
-**Dependencies:** Task 5, Task 9
+**Dependencies:** Task 5, Task 9, Task 10
 
 **Files likely touched:**
 - `data/currency-tooltips.json`
@@ -290,7 +315,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 11: Add optional pinned Currency Rate Ticker HUD widget
+### Task 12: Add optional pinned Currency Rate Ticker HUD widget
 **Description:** Build a compact, draggable, pinnable Currency Rate Ticker widget that sits unobtrusively on screen displaying user-selected pairs (default `Divine / Exalted`, `Chaos / Exalted`), 7d delta pill, and quick-click to open the full converter popup.
 
 **Acceptance criteria:**
@@ -303,7 +328,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Pin ticker to top-right in Edit Layout mode, confirm clicks pass through everywhere except the ticker itself.
 
-**Dependencies:** Task 10
+**Dependencies:** Task 11
 
 **Files likely touched:**
 - `src/modules/currency-exchange/CurrencyTickerWidget.tsx`
@@ -314,8 +339,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Checkpoint 4: Market Client & Currency Exchange (After Tasks 9–11)
+### Checkpoint 4: Market Client & Currency Exchange (After Tasks 9–12)
 - [ ] Cached currency lookup completes in `< 100 ms`.
+- [ ] First-launch challenge league prompt saves selection and does not repeat.
 - [ ] Offline stale-cache indicator verified.
 - [ ] Pinned ticker + converter popup verified in Demo Mode.
 
@@ -323,7 +349,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ## Phase 4: Price Check (`price-check`)
 
-### Task 12: Implement official PoE 2 Trade API client with dynamic `X-Rate-Limit-*` compliance
+### Task 13: Implement official PoE 2 Trade API client with dynamic `X-Rate-Limit-*` compliance
 **Description:** Add the `/api/trade2` HTTP client (stat ID map cache, `/search/{league}`, `/fetch/{ids}`) with a dynamic rate-limiter that parses `X-Rate-Limit-Rules`, `X-Rate-Limit-Ip`, `X-Rate-Limit-Ip-State`, and `Retry-After` on every response, emitting `overlay://rate-limit` countdown events instead of bursting.
 
 **Acceptance criteria:**
@@ -347,7 +373,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 13: Build Instant Price Check popup for currencies and uniques
+### Task 14: Build Instant Price Check popup for currencies and uniques
 **Description:** Implement `lookup_instant_price` reading from the local aggregator cache to render an instant (`< 100 ms`) popup on `Ctrl+D` for currencies and uniques, showing median/min value, Exalted & Divine equivalents, 7d trend sparkline, liquidity, and an "Open on Trade Site" button.
 
 **Acceptance criteria:**
@@ -360,7 +386,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Trigger `Ctrl+D` on `currency_divine.txt` and `unique_body.txt` in Demo Mode.
 
-**Dependencies:** Task 8, Task 10, Task 12
+**Dependencies:** Task 8, Task 11, Task 13
 
 **Files likely touched:**
 - `src-tauri/src/price_check/mod.rs`
@@ -372,7 +398,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 14: Build Interactive Rare Item Price Check with mod filters and price histogram
+### Task 15: Build Interactive Rare Item Price Check with mod filters and price histogram
 **Description:** Extend `price_check` with Trade2 filter mapping (toggleable mod checkboxes with sensible min-value defaults, item class, ilvl/sockets/corrupted filters), outlier trimming, bucketed price histogram calculation, and rate-limit countdown display inside `PriceCheckPopup`.
 
 **Acceptance criteria:**
@@ -385,7 +411,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Trigger `Ctrl+D` on `rare_crossbow.txt` and `rare_ring_advanced.txt`, toggle filters, confirm histogram renders cleanly.
 
-**Dependencies:** Task 13
+**Dependencies:** Task 14
 
 **Files likely touched:**
 - `src-tauri/src/price_check/filters.rs`
@@ -398,7 +424,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Checkpoint 5: Price Check (After Tasks 12–14)
+### Checkpoint 5: Price Check (After Tasks 13–15)
 - [ ] Instant lookup < 100 ms verified for currencies and uniques.
 - [ ] Rare item filter toggles, histogram, and rate-limit UX verified.
 - [ ] Live check in PoE 2 Windowed Fullscreen (if available) confirms zero stolen clicks and intact clipboard.
@@ -407,7 +433,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ## Phase 5: Gear Compare (`gear-compare`)
 
-### Task 15: Implement clipboard equipped-slot snapshots and stat diff / craftability engine
+### Task 16: Implement clipboard equipped-slot snapshots and stat diff / craftability engine
 **Description:** Persist pinned equipped gear per slot (`weapon_main` through `ring_2`) locally as JSON, compute normalized stat deltas between equipped and candidate items, compare weapon DPS / defenses, and summarize open prefix/suffix craftability.
 
 **Acceptance criteria:**
@@ -431,7 +457,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 16: Add editable JSON stat-weight profiles and Gear Compare popup UI
+### Task 17: Add editable JSON stat-weight profiles and Gear Compare popup UI
 **Description:** Ship `data/profiles/starter-balanced.json`, support creating/editing/importing stat-weight profiles, and build the `GearComparePopup` (`Ctrl+Shift+D`) displaying equipped-slot selector, `VerdictBadge` (Upgrade/Sidegrade/Downgrade), side-by-side stat delta table, and prefix/suffix craftability indicators.
 
 **Acceptance criteria:**
@@ -444,7 +470,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Open Gear Compare popup, pin an item, adjust Life weight, verify score/verdict updates live.
 
-**Dependencies:** Task 15
+**Dependencies:** Task 16
 
 **Files likely touched:**
 - `data/profiles/starter-balanced.json`
@@ -457,7 +483,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Checkpoint 6: Gear Compare (After Tasks 15–16)
+### Checkpoint 6: Gear Compare (After Tasks 16–17)
 - [ ] Slot snapshots persist across restarts.
 - [ ] Stat-weight edits and JSON profile import validated cleanly.
 - [ ] Verdict badges and affix bars match both PoE 2 Native Dark and Clean Minimal Dark themes.
@@ -466,7 +492,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ## Phase 6: Customization & v0.1 Release
 
-### Task 17: Build Settings drawer (keybinds, league, themes, custom CSS, JSON bundle import/export)
+### Task 18: Build Settings drawer (keybinds, league, themes, custom CSS, JSON bundle import/export)
 **Description:** Create the unified Settings drawer accessible from the system tray and Edit Layout bar, allowing users to rebind hotkeys, select league & display currency, toggle Demo Mode, switch/import CSS-variable themes, edit custom CSS overrides, and export/import a single shareable JSON config bundle.
 
 **Acceptance criteria:**
@@ -479,7 +505,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual check: Export config bundle, reset settings, re-import bundle, verify full restoration.
 
-**Dependencies:** Task 5, Task 11, Task 14, Task 16
+**Dependencies:** Task 5, Task 12, Task 15, Task 17
 
 **Files likely touched:**
 - `src-tauri/src/overlay_shell/bundle.rs`
@@ -491,20 +517,20 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Task 18: Configure Windows release pipeline, portable zip, Tauri auto-updater, and v0.1 sign-off
-**Description:** Add `.github/workflows/release.yml` to build Windows NSIS installer + portable `.zip` artifacts on `v*` tags, configure Tauri v2 updater settings (public key placeholder documented in README until signing keys are created), and run full v0.1 verification against `SPEC.md` Section 10.
+### Task 19: Configure unsigned Windows release pipeline, portable zip, SHA-256 checksums, and v0.1 sign-off
+**Description:** Add `.github/workflows/release.yml` to build unsigned Windows NSIS installer + portable `.zip` artifacts with SHA-256 checksums on `v*` tags, configure Tauri v2 updater settings (public key placeholder documented in README until signing keys are created), and run full v0.1 verification against `SPEC.md` Section 10. Free OSS code signing (e.g., SignPath) is deferred to post-v0.1 / pre-v1.0.
 
 **Acceptance criteria:**
 - [ ] `npm run tauri build` succeeds locally on Windows producing installer and standalone executable artifacts.
-- [ ] Release workflow publishes NSIS installer, portable `.zip`, checksums, and updater manifest on tag push.
-- [ ] `README.md` documents installation, SmartScreen note (if unsigned), hotkey defaults, and troubleshooting.
+- [ ] Release workflow publishes unsigned NSIS installer, portable `.zip`, SHA-256 checksums, and updater manifest on tag push.
+- [ ] `README.md` documents installation, Windows SmartScreen note for unsigned v0.1 builds, hotkey defaults, and troubleshooting.
 
 **Verification:**
 - [ ] Tests & lints pass: `npm run typecheck; npm run lint; npm run test -- --run; cargo fmt --manifest-path src-tauri/Cargo.toml --check; cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings; cargo test --manifest-path src-tauri/Cargo.toml`
 - [ ] Production build succeeds: `npm run tauri build`
 - [ ] Manual check: Install and run the built release binary; measure idle RAM (`< 100 MB`) and idle CPU (`< 1%`).
 
-**Dependencies:** Task 17
+**Dependencies:** Task 18
 
 **Files likely touched:**
 - `.github/workflows/release.yml`
@@ -515,7 +541,7 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 
 ---
 
-### Final Checkpoint: v0.1 MVP Complete (After Task 18)
+### Final Checkpoint: v0.1 MVP Complete (After Task 19)
 - [ ] All `SPEC.md` Section 10 success criteria verified.
 - [ ] Clean CI build and release artifacts ready for first GitHub Release (`v0.1.0`).
 

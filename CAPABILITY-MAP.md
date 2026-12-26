@@ -1,6 +1,6 @@
 # Capability Map: poe2-overlay
 
-Status: **Draft — Pending Approval**
+Status: **Approved**
 
 This map defines the independently testable modules of `poe2-overlay`, their stable kebab-case module IDs, acyclic dependency direction, interface ownership, and build order. Module directories under `src-tauri/src/` and `src/modules/` map 1:1 to these IDs.
 

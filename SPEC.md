@@ -1,6 +1,6 @@
 # Spec: poe2-overlay (v0.1 Core Loop MVP)
 
-Status: **Draft — Pending Approval**
+Status: **Approved**
 Capability index: [`CAPABILITY-MAP.md`](./CAPABILITY-MAP.md)
 
 ---
@@ -29,7 +29,7 @@ Build **`poe2-overlay`** *(working title)*: an open-source, lightweight, ToS-saf
 1. **Operating System:** Windows 10 (21H2+) and Windows 11 are the primary v0.1 targets; OS-specific windowing, focus, and hotkey hooks sit behind Rust traits so Linux support (X11 first, Wayland documented limitations) can be added later without refactoring business logic.
 2. **Display Mode:** PoE 2 runs in **Windowed Fullscreen (Borderless)** or **Windowed** mode. Exclusive fullscreen is explicitly unsupported.
 3. **Game Language:** v0.1 parses English PoE 2 clipboard text (`Ctrl+Alt+C` preferred for advanced mod tiers/flags, with `Ctrl+C` fallback). Parser rules are data-driven to support localization later.
-4. **League Selection:** Active PoE 2 leagues are auto-discovered from the Trade API/aggregator feeds, with user override and sensible fallback to the current default trade league (or cached last-used league offline).
+4. **League Selection:** Active PoE 2 leagues are auto-discovered from the Trade API/aggregator feeds. On first launch (`AppSettings.league === null`), the user is prompted once via a compact `LeaguePromptModal` to select their challenge league, which is saved in `settings.json` and can be changed anytime in Settings (with cached/fallback options if offline).
 5. **Authentication & Privacy:** The app runs 100% unauthenticated and local-first out of the box with zero telemetry. Optional GGG session/auth support is reserved for v0.2.
 6. **External APIs:** Community aggregators (`poe2scout` / `poe.ninja` endpoints) serve cached bulk currency/unique prices; the official PoE 2 Trade API (`https://www.pathofexile.com/api/trade2/...`) serves live rare-item searches on explicit user action. Exact third-party endpoint adapters are isolated behind a `MarketDataProvider` trait in `market-client` so schema changes only touch one adapter.
 7. **Working Environment:** Node.js `v22.14.0` and npm `11.6.2` are installed; `rustc`/`cargo` (via `rustup` MSVC toolchain) must be installed locally before Task 1 scaffolding.
@@ -324,7 +324,7 @@ export interface PriceHistogramBucket {
 
 export interface PriceCheckResult {
   source: 'aggregator-cache' | 'trade2-live';
-  league: string;
+  league: string | null; // null on first launch -> triggers LeaguePromptModal
   queryId?: string;
   tradeUrl?: string;
   totalListings: number;
@@ -400,7 +400,7 @@ export interface WidgetLayout {
 }
 
 export interface AppSettings {
-  league: string;
+  league: string | null; // null on first launch -> triggers LeaguePromptModal
   demoMode: boolean;
   activeThemeId: string;
   activeProfileId: string;
@@ -586,9 +586,9 @@ export function VerdictBadge({ verdict, delta }: { verdict: GearDiffResult['verd
 
 ---
 
-## 11. Open Questions
+## 11. Resolved Decisions
 
-1. **App Display Name & Repo Slug:** Keep `poe2-overlay`, or pick a distinct brand name (e.g., *ExileLens*, *Wraeclast Overlay*, *Mirrorglass*)?
-2. **Default Global Hotkeys:** Confirm defaults (`Ctrl+D` Price Check, `Ctrl+E` Currency Converter, `Ctrl+Shift+D` Gear Compare, `Ctrl+Shift+L` Edit Layout) vs. avoiding overlap with common in-game/Windows bindings.
-3. **Default First-Launch League:** Auto-select the current active challenge league automatically, or prompt once on first launch with a quick selector dropdown?
-4. **Windows Code Signing:** Ship unsigned builds initially (with Windows SmartScreen instructions in the README) for v0.1, or pursue free open-source signing (e.g., SignPath) before v1.0?
+1. **App Display Name & Repo Slug:** `poe2-overlay` (working name for v0.1).
+2. **Default Global Hotkeys:** `Ctrl+D` (Price Check), `Ctrl+E` (Currency Exchange), `Ctrl+Shift+D` (Gear Compare), `Ctrl+Shift+L` (Edit Layout).
+3. **First-Launch League Selection:** Prompt the user once on first launch via `LeaguePromptModal` (populated by `get_leagues()`, with offline fallback) to select their challenge league. Stored in `settings.json` and changeable anytime in Settings.
+4. **Windows Code Signing:** Ship unsigned v0.1 releases on GitHub Releases with SHA-256 checksums and a clear Windows SmartScreen note in `README.md`. Evaluate free open-source code signing (e.g., SignPath) before v1.0.
