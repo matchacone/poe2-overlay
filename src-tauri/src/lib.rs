@@ -6,14 +6,23 @@ pub mod market_client;
 pub mod overlay_shell;
 pub mod price_check;
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use currency_exchange::{
+    convert_currency_with_rates, load_currency_tooltips, ConversionResult, CurrencyTooltip,
+};
 use error::{AppError, IpcError};
 use item_parser::fixtures::{
     find_demo_fixture, list_demo_fixtures as load_demo_fixtures, DemoFixture,
 };
 use item_parser::{parse_item, ParsedItem};
+use market_client::aggregator::{
+    demo_fallback_currency_rates, offline_fallback_leagues, HttpMarketProvider,
+};
+use market_client::cache::MarketCache;
+use market_client::{CurrencyRate, LeagueInfo, MarketService};
 use overlay_shell::hit_test::{physical_to_logical, HitRect};
 use overlay_shell::hotkeys::{self, HotkeyAction, HotkeyEventPayload, HOTKEY_TRIGGERED_EVENT};
 use overlay_shell::storage::{
@@ -245,6 +254,73 @@ fn inject_demo_fixture(
     Ok(parsed)
 }
 
+#[tauri::command]
+async fn get_leagues(
+    force_refresh: Option<bool>,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<LeagueInfo>, IpcError> {
+    let Some(market) = state.market.get().cloned() else {
+        return Ok(offline_fallback_leagues());
+    };
+    Ok(market.get_leagues(force_refresh.unwrap_or(false)).await)
+}
+
+#[tauri::command]
+async fn get_currency_rates(
+    league: String,
+    force_refresh: Option<bool>,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<CurrencyRate>, IpcError> {
+    let (ttl_secs, demo_mode) = state
+        .settings
+        .lock()
+        .map(|s| (s.cache_ttl_seconds.currency, s.demo_mode))
+        .unwrap_or((300, true));
+
+    let Some(market) = state.market.get().cloned() else {
+        return if demo_mode {
+            Ok(demo_fallback_currency_rates())
+        } else {
+            Err(IpcError::from(AppError::Cache(
+                "market service not initialized".to_string(),
+            )))
+        };
+    };
+
+    match market
+        .get_currency_rates(&league, ttl_secs, force_refresh.unwrap_or(false))
+        .await
+    {
+        Ok(rates) if !rates.is_empty() => Ok(rates),
+        Ok(_) if demo_mode => Ok(demo_fallback_currency_rates()),
+        Ok(rates) => Ok(rates),
+        Err(err) => {
+            if demo_mode {
+                Ok(demo_fallback_currency_rates())
+            } else {
+                Err(IpcError::from(AppError::Network(err.to_string())))
+            }
+        }
+    }
+}
+
+#[tauri::command]
+async fn convert_currency(
+    league: String,
+    from: String,
+    to: String,
+    amount: f64,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<ConversionResult, IpcError> {
+    let rates = get_currency_rates(league, Some(false), state).await?;
+    convert_currency_with_rates(&rates, &from, &to, amount).map_err(IpcError::from)
+}
+
+#[tauri::command]
+fn get_currency_tooltips() -> HashMap<String, CurrencyTooltip> {
+    load_currency_tooltips()
+}
+
 fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
     let cursor = state.tracker.cursor_position()?;
     let origin = window.outer_position().ok()?;
@@ -390,6 +466,21 @@ pub fn run() {
                 .path()
                 .app_data_dir()
                 .unwrap_or_else(|_| std::path::PathBuf::from("."));
+            let cache_path = config_dir.join("cache.db");
+            let market_cache = match MarketCache::open(&cache_path) {
+                Ok(cache) => Arc::new(cache),
+                Err(err) => {
+                    tracing::warn!("failed to open disk cache ({err}); using in-memory cache");
+                    Arc::new(
+                        MarketCache::open_in_memory()
+                            .expect("in-memory sqlite cache must initialize"),
+                    )
+                }
+            };
+            let market_service = Arc::new(MarketService::new(
+                market_cache,
+                Arc::new(HttpMarketProvider::new()),
+            ));
             let store = ConfigStore::new(config_dir);
             let loaded_settings = store.load_settings();
             let loaded_layouts = store.load_layouts();
@@ -411,6 +502,7 @@ pub fn run() {
                 if let Ok(mut guard) = runtime.window_state.lock() {
                     guard.demo_mode = loaded_settings.demo_mode;
                 };
+                let _ = runtime.market.set(market_service);
             }
 
             if let Some(window) = app.get_webview_window("overlay") {
@@ -452,7 +544,11 @@ pub fn run() {
             set_overlay_interactive,
             parse_item_text,
             list_demo_fixtures,
-            inject_demo_fixture
+            inject_demo_fixture,
+            get_leagues,
+            get_currency_rates,
+            convert_currency,
+            get_currency_tooltips
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");

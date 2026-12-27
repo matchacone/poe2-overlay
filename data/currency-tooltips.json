@@ -1,0 +1,142 @@
+{
+  "divine": {
+    "id": "divine",
+    "name": "Divine Orb",
+    "shortSummary": "Rerolls the numeric values of existing modifiers on a magic, rare, or unique item.",
+    "craftingTip": "Primary high-value trade currency. Only use directly on top-tier items with great mods but low rolls.",
+    "tier": "high"
+  },
+  "exalted": {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "shortSummary": "Adds one random modifier to a rare item that has an open prefix or suffix slot.",
+    "craftingTip": "Workhorse trade currency in PoE 2. Great for slamming strong 4-5 mod rares with open slots.",
+    "tier": "mid"
+  },
+  "chaos": {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "shortSummary": "Removes a random modifier from a rare item and replaces it with a new random modifier.",
+    "craftingTip": "In PoE 2 this swaps one mod instead of rerolling the whole item — handy for fixing a single dead affix.",
+    "tier": "mid"
+  },
+  "regal": {
+    "id": "regal",
+    "name": "Regal Orb",
+    "shortSummary": "Upgrades a magic item to rare and adds one new random modifier.",
+    "craftingTip": "Use on magic items that already hit two strong affixes (like Life + Resistance) during campaign or crafting.",
+    "tier": "basic"
+  },
+  "alch": {
+    "id": "alch",
+    "name": "Orb of Alchemy",
+    "shortSummary": "Upgrades a normal item directly into a rare item with four random modifiers.",
+    "craftingTip": "Useful on white endgame waystones or strong jewelry bases when starting out.",
+    "tier": "basic"
+  },
+  "annul": {
+    "id": "annul",
+    "name": "Orb of Annulment",
+    "shortSummary": "Removes one random modifier from a magic or rare item.",
+    "craftingTip": "High-risk crafting orb used to clear a bad mod before exalting. Usually better to trade early on.",
+    "tier": "high"
+  },
+  "vaal": {
+    "id": "vaal",
+    "name": "Vaal Orb",
+    "shortSummary": "Corrupts an item unpredictably and locks it from further normal crafting.",
+    "craftingTip": "Can add an implicit, reroll mods, socket extra runes, or change nothing. Only use on items you can afford to brick.",
+    "tier": "mid"
+  },
+  "chance": {
+    "id": "chance",
+    "name": "Orb of Chance",
+    "shortSummary": "Upgrades a normal item into a random unique of that base type or destroys it.",
+    "craftingTip": "Save for rare high-value normal base types rather than common gear.",
+    "tier": "mid"
+  },
+  "transmute": {
+    "id": "transmute",
+    "name": "Orb of Transmutation",
+    "shortSummary": "Upgrades a normal item to magic with one random modifier.",
+    "craftingTip": "Very common — use freely on promising white weapons, flasks, and boots while leveling.",
+    "tier": "basic"
+  },
+  "augment": {
+    "id": "augment",
+    "name": "Orb of Augmentation",
+    "shortSummary": "Adds a second random modifier to a magic item that only has one.",
+    "craftingTip": "Pair with Transmutation Orbs to fish for two good mods before upgrading with a Regal Orb.",
+    "tier": "basic"
+  },
+  "artificers": {
+    "id": "artificers",
+    "name": "Artificer's Orb",
+    "shortSummary": "Adds a Rune/Soul Core socket to a martial weapon or armour piece.",
+    "craftingTip": "One of the cheapest power boosts for filling missing elemental resistances via runes.",
+    "tier": "basic"
+  },
+  "armourers-scrap": {
+    "id": "armourers-scrap",
+    "name": "Armourer's Scrap",
+    "shortSummary": "Improves the quality of an armour piece, boosting its Armour, Evasion, or Energy Shield.",
+    "craftingTip": "Salvaging quality armour at the bench yields scraps. Save for gear you plan to wear for a while.",
+    "tier": "basic"
+  },
+  "blacksmiths-whetstone": {
+    "id": "blacksmiths-whetstone",
+    "name": "Blacksmith's Whetstone",
+    "shortSummary": "Improves the quality of a martial weapon, multiplying its base physical damage.",
+    "craftingTip": "Quality multiplies weapon damage directly — always cap to 20% on endgame physical weapons.",
+    "tier": "basic"
+  },
+  "arcanists-etcher": {
+    "id": "arcanists-etcher",
+    "name": "Arcanist's Etcher",
+    "shortSummary": "Improves the quality of a wand, staff, focus, or sceptre.",
+    "craftingTip": "Wait until you have a strong caster weapon before investing etchers.",
+    "tier": "basic"
+  },
+  "glassblowers-bauble": {
+    "id": "glassblowers-bauble",
+    "name": "Glassblower's Bauble",
+    "shortSummary": "Improves the quality of a flask to increase its recovery amount.",
+    "craftingTip": "Easy upgrade for your endgame Life and Mana flasks.",
+    "tier": "basic"
+  },
+  "gemcutters-prism": {
+    "id": "gemcutters-prism",
+    "name": "Gemcutter's Prism",
+    "shortSummary": "Improves the quality of a skill gem, enhancing its quality bonus.",
+    "craftingTip": "Only invest on main skill gems you expect to keep long-term; check whether the quality stat helps your build.",
+    "tier": "mid"
+  },
+  "mirror": {
+    "id": "mirror",
+    "name": "Mirror of Kalandra",
+    "shortSummary": "Creates an exact mirrored (unmodifiable) copy of a non-unique item.",
+    "craftingTip": "The rarest currency in the game. Never spend it yourself — research mirror services or trade carefully.",
+    "tier": "high"
+  },
+  "lesser-jewellers-orb": {
+    "id": "lesser-jewellers-orb",
+    "name": "Lesser Jeweller's Orb",
+    "shortSummary": "Upgrades a skill gem from 2 support sockets to 3 support sockets.",
+    "craftingTip": "Big early damage spike for your main skill gem.",
+    "tier": "basic"
+  },
+  "greater-jewellers-orb": {
+    "id": "greater-jewellers-orb",
+    "name": "Greater Jeweller's Orb",
+    "shortSummary": "Upgrades a skill gem from 3 support sockets to 4 support sockets.",
+    "craftingTip": "Valuable mid-to-endgame upgrade — use on your primary damage skill first.",
+    "tier": "mid"
+  },
+  "perfect-jewellers-orb": {
+    "id": "perfect-jewellers-orb",
+    "name": "Perfect Jeweller's Orb",
+    "shortSummary": "Upgrades a skill gem from 4 support sockets to the maximum of 5 support sockets.",
+    "craftingTip": "Expensive endgame chase currency. Verify your main skill is finalized before spending.",
+    "tier": "high"
+  }
+}

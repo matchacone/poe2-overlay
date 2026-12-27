@@ -79,17 +79,30 @@ pub struct WidgetLayout {
 }
 
 pub fn default_layouts() -> Vec<WidgetLayout> {
-    vec![WidgetLayout {
-        id: "toolbar".to_string(),
-        enabled: true,
-        pinned: true,
-        x: 320.0,
-        y: 16.0,
-        width: 640.0,
-        height: None,
-        opacity: 1.0,
-        scale: 1.0,
-    }]
+    vec![
+        WidgetLayout {
+            id: "toolbar".to_string(),
+            enabled: true,
+            pinned: true,
+            x: 320.0,
+            y: 16.0,
+            width: 640.0,
+            height: None,
+            opacity: 1.0,
+            scale: 1.0,
+        },
+        WidgetLayout {
+            id: "currency-ticker".to_string(),
+            enabled: true,
+            pinned: true,
+            x: 980.0,
+            y: 16.0,
+            width: 280.0,
+            height: None,
+            opacity: 0.95,
+            scale: 1.0,
+        },
+    ]
 }
 
 pub fn validate_settings(settings: &AppSettings) -> Result<AppSettings, AppError> {
@@ -367,17 +380,30 @@ mod tests {
         let loaded_settings = store.load_settings();
         assert_eq!(loaded_settings, saved_settings);
 
-        let layouts = vec![WidgetLayout {
-            id: "toolbar".to_string(),
-            enabled: true,
-            pinned: false,
-            x: 120.5,
-            y: 44.0,
-            width: 580.0,
-            height: Some(42.0),
-            opacity: 0.85,
-            scale: 1.1,
-        }];
+        let layouts = vec![
+            WidgetLayout {
+                id: "toolbar".to_string(),
+                enabled: true,
+                pinned: false,
+                x: 120.5,
+                y: 44.0,
+                width: 580.0,
+                height: Some(42.0),
+                opacity: 0.85,
+                scale: 1.1,
+            },
+            WidgetLayout {
+                id: "currency-ticker".to_string(),
+                enabled: true,
+                pinned: true,
+                x: 960.0,
+                y: 16.0,
+                width: 280.0,
+                height: None,
+                opacity: 0.95,
+                scale: 1.0,
+            },
+        ];
         let saved_layouts = store.save_layouts(&layouts).expect("save layouts");
         assert_eq!(store.load_layouts(), saved_layouts);
 

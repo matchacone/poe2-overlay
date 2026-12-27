@@ -6,13 +6,15 @@ pub mod win32;
 pub mod window_tracker;
 
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use hit_test::HitTestEngine;
 use hotkeys::HotkeyBindings;
 use serde::{Deserialize, Serialize};
 use storage::{default_layouts, AppSettings, ConfigStore, WidgetLayout};
 use window_tracker::{OverlayWindowState, WindowTracker};
+
+use crate::market_client::MarketService;
 
 pub const MODULE_IDS: [&str; 6] = [
     "overlay-shell",
@@ -44,6 +46,7 @@ pub struct OverlayRuntimeState {
     pub settings: Mutex<AppSettings>,
     pub layouts: Mutex<Vec<WidgetLayout>>,
     pub tracker: Arc<dyn WindowTracker>,
+    pub market: OnceLock<Arc<MarketService>>,
 }
 
 impl OverlayRuntimeState {
@@ -60,6 +63,7 @@ impl OverlayRuntimeState {
             settings: Mutex::new(AppSettings::default()),
             layouts: Mutex::new(default_layouts()),
             tracker,
+            market: OnceLock::new(),
         }
     }
 }
