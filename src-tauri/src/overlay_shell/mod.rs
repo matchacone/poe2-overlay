@@ -5,6 +5,7 @@ pub mod storage;
 pub mod win32;
 pub mod window_tracker;
 
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use hit_test::HitTestEngine;
@@ -38,6 +39,7 @@ pub struct OverlayRuntimeState {
     pub hit_test: Mutex<HitTestEngine>,
     pub hotkeys: Mutex<HotkeyBindings>,
     pub hotkeys_registered: Mutex<bool>,
+    pub capture_in_progress: Arc<AtomicBool>,
     pub config_store: Mutex<Option<ConfigStore>>,
     pub settings: Mutex<AppSettings>,
     pub layouts: Mutex<Vec<WidgetLayout>>,
@@ -53,6 +55,7 @@ impl OverlayRuntimeState {
             hit_test: Mutex::new(HitTestEngine::default()),
             hotkeys: Mutex::new(HotkeyBindings::default()),
             hotkeys_registered: Mutex::new(false),
+            capture_in_progress: Arc::new(AtomicBool::new(false)),
             config_store: Mutex::new(None),
             settings: Mutex::new(AppSettings::default()),
             layouts: Mutex::new(default_layouts()),

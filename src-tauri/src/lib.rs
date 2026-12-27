@@ -9,9 +9,13 @@ pub mod price_check;
 use std::sync::Arc;
 use std::time::Duration;
 
-use error::IpcError;
+use error::{AppError, IpcError};
+use item_parser::fixtures::{
+    find_demo_fixture, list_demo_fixtures as load_demo_fixtures, DemoFixture,
+};
+use item_parser::{parse_item, ParsedItem};
 use overlay_shell::hit_test::{physical_to_logical, HitRect};
-use overlay_shell::hotkeys;
+use overlay_shell::hotkeys::{self, HotkeyAction, HotkeyEventPayload, HOTKEY_TRIGGERED_EVENT};
 use overlay_shell::storage::{
     validate_layouts, validate_settings, AppSettings, ConfigStore, WidgetLayout,
 };
@@ -205,6 +209,40 @@ fn set_overlay_interactive(
             let _ = state.tracker.focus_window(game_hwnd);
         }
     }
+}
+
+#[tauri::command]
+fn parse_item_text(raw_text: String) -> Result<ParsedItem, IpcError> {
+    parse_item(&raw_text).map_err(|err| IpcError::from(AppError::Parse(err.to_string())))
+}
+
+#[tauri::command]
+fn list_demo_fixtures() -> Vec<DemoFixture> {
+    load_demo_fixtures()
+}
+
+#[tauri::command]
+fn inject_demo_fixture(
+    fixture_id: String,
+    action: HotkeyAction,
+    app: AppHandle,
+) -> Result<ParsedItem, IpcError> {
+    let fixture = find_demo_fixture(&fixture_id).ok_or_else(|| {
+        IpcError::from(AppError::Parse(format!(
+            "unknown demo fixture '{fixture_id}'"
+        )))
+    })?;
+    let parsed = parse_item(&fixture.raw_text)
+        .map_err(|err| IpcError::from(AppError::Parse(err.to_string())))?;
+    let _ = app.emit(
+        HOTKEY_TRIGGERED_EVENT,
+        HotkeyEventPayload {
+            action,
+            item: Some(parsed.clone()),
+            error: None,
+        },
+    );
+    Ok(parsed)
 }
 
 fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
@@ -411,7 +449,10 @@ pub fn run() {
             save_layouts,
             set_demo_mode,
             set_hit_rects,
-            set_overlay_interactive
+            set_overlay_interactive,
+            parse_item_text,
+            list_demo_fixtures,
+            inject_demo_fixture
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");

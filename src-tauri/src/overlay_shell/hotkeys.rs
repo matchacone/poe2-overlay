@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::str::FromStr;
+use std::sync::atomic::Ordering;
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
@@ -7,8 +8,11 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use super::OverlayRuntimeState;
 use crate::error::AppError;
+use crate::item_parser::clipboard::{capture_platform_item_text, CaptureError};
+use crate::item_parser::{parse_item, ParseError, ParsedItem};
 
 pub const HOTKEY_TRIGGERED_EVENT: &str = "overlay://hotkey-triggered";
+pub const TOAST_EVENT: &str = "overlay://toast";
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "camelCase")]
@@ -39,10 +43,19 @@ impl Default for HotkeyBindings {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct HotkeyEventPayload {
     pub action: HotkeyAction,
+    pub item: Option<ParsedItem>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ToastPayload {
+    pub level: String,
+    pub message: String,
 }
 
 pub fn validate_bindings(
@@ -96,15 +109,105 @@ pub fn register_bindings(app: &AppHandle, bindings: &HotkeyBindings) -> Result<(
                     return;
                 }
 
-                let should_fire = app_handle
-                    .state::<OverlayRuntimeState>()
-                    .window_state
-                    .lock()
-                    .map(|state| state.demo_mode || state.game_focused || state.overlay_focused)
-                    .unwrap_or(false);
+                let (should_fire, game_focused, capture_flag) = {
+                    let runtime = app_handle.state::<OverlayRuntimeState>();
+                    let (fire, focused) = runtime
+                        .window_state
+                        .lock()
+                        .map(|state| {
+                            (
+                                state.demo_mode || state.game_focused || state.overlay_focused,
+                                state.game_focused,
+                            )
+                        })
+                        .unwrap_or((false, false));
+                    (fire, focused, runtime.capture_in_progress.clone())
+                };
 
-                if should_fire {
-                    let _ = app_handle.emit(HOTKEY_TRIGGERED_EVENT, HotkeyEventPayload { action });
+                if !should_fire {
+                    return;
+                }
+
+                let needs_item_capture = game_focused
+                    && matches!(action, HotkeyAction::PriceCheck | HotkeyAction::GearCompare);
+
+                if needs_item_capture {
+                    if capture_flag
+                        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+                        .is_err()
+                    {
+                        return;
+                    }
+
+                    let handle = app_handle.clone();
+                    std::thread::spawn(move || {
+                        let capture_result = capture_platform_item_text();
+                        capture_flag.store(false, Ordering::SeqCst);
+
+                        match capture_result {
+                            Ok(raw_text) => match parse_item(&raw_text) {
+                                Ok(parsed) => {
+                                    let _ = handle.emit(
+                                        HOTKEY_TRIGGERED_EVENT,
+                                        HotkeyEventPayload {
+                                            action,
+                                            item: Some(parsed),
+                                            error: None,
+                                        },
+                                    );
+                                }
+                                Err(ParseError::NotAnItem | ParseError::NoItemUnderCursor) => {
+                                    let _ = handle.emit(
+                                        TOAST_EVENT,
+                                        ToastPayload {
+                                            level: "info".to_string(),
+                                            message: "No Path of Exile 2 item under cursor."
+                                                .to_string(),
+                                        },
+                                    );
+                                }
+                                Err(err) => {
+                                    let _ = handle.emit(
+                                        TOAST_EVENT,
+                                        ToastPayload {
+                                            level: "warn".to_string(),
+                                            message: err.to_string(),
+                                        },
+                                    );
+                                }
+                            },
+                            Err(CaptureError::Parse(
+                                ParseError::NoItemUnderCursor | ParseError::NotAnItem,
+                            )) => {
+                                let _ = handle.emit(
+                                    TOAST_EVENT,
+                                    ToastPayload {
+                                        level: "info".to_string(),
+                                        message: "No Path of Exile 2 item under cursor."
+                                            .to_string(),
+                                    },
+                                );
+                            }
+                            Err(err) => {
+                                let _ = handle.emit(
+                                    TOAST_EVENT,
+                                    ToastPayload {
+                                        level: "warn".to_string(),
+                                        message: err.to_string(),
+                                    },
+                                );
+                            }
+                        }
+                    });
+                } else {
+                    let _ = app_handle.emit(
+                        HOTKEY_TRIGGERED_EVENT,
+                        HotkeyEventPayload {
+                            action,
+                            item: None,
+                            error: None,
+                        },
+                    );
                 }
             })
             .map_err(|err| {
