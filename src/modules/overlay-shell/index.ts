@@ -4,6 +4,8 @@ export { DemoPreviewStage } from './DemoPreviewStage';
 export { DemoToolbar } from './DemoToolbar';
 export { EditLayoutOverlay } from './EditLayoutOverlay';
 export { LeaguePromptModal } from './LeaguePromptModal';
+export { SettingsDrawer } from './SettingsDrawer';
+export { ThemeEditor } from './ThemeEditor';
 export { WidgetFrame } from './WidgetFrame';
 export {
   DEFAULT_WIDGET_LAYOUTS,

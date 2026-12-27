@@ -16,6 +16,7 @@ import type {
   ParsedItem,
   RateLimitEvent,
   StatWeightProfile,
+  ThemePack,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
@@ -43,6 +44,9 @@ interface OverlayState {
   slotSnapshots: GearSlotSnapshot[];
   statProfiles: StatWeightProfile[];
   activeProfileId: string;
+  settingsOpen: boolean;
+  customThemes: ThemePack[];
+  customCss: string;
   setHealth: (health: HealthStatus | null) => void;
   setWindowState: (windowState: OverlayWindowState | null) => void;
   setSettings: (settings: AppSettings | null) => void;
@@ -65,6 +69,9 @@ interface OverlayState {
   setSlotSnapshots: (snapshots: GearSlotSnapshot[]) => void;
   setStatProfiles: (profiles: StatWeightProfile[]) => void;
   setActiveProfileId: (profileId: string) => void;
+  setSettingsOpen: (open: boolean) => void;
+  setCustomThemes: (themes: ThemePack[]) => void;
+  setCustomCss: (css: string) => void;
 }
 
 export const useOverlayStore = create<OverlayState>((set, get) => ({
@@ -88,6 +95,9 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   slotSnapshots: [],
   statProfiles: [DEFAULT_PROFILE],
   activeProfileId: DEFAULT_PROFILE.id,
+  settingsOpen: false,
+  customThemes: [],
+  customCss: '',
   setHealth: (health) => set({ health }),
   setWindowState: (windowState) => set({ windowState }),
   setSettings: (settings) => set({ settings }),
@@ -120,4 +130,7 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   setSlotSnapshots: (slotSnapshots) => set({ slotSnapshots }),
   setStatProfiles: (statProfiles) => set({ statProfiles }),
   setActiveProfileId: (activeProfileId) => set({ activeProfileId }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  setCustomThemes: (customThemes) => set({ customThemes }),
+  setCustomCss: (customCss) => set({ customCss }),
 }));

@@ -1,4 +1,4 @@
-import { Layers, RotateCcw } from 'lucide-react';
+import { Layers, RotateCcw, Settings } from 'lucide-react';
 import { saveLayouts, setOverlayInteractive } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 
@@ -6,6 +6,7 @@ export function EditLayoutOverlay() {
   const simulatedState = useOverlayStore((s) => s.simulatedState);
   const resetLayouts = useOverlayStore((s) => s.resetLayouts);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
+  const setSettingsOpen = useOverlayStore((s) => s.setSettingsOpen);
 
   if (simulatedState !== 'edit-layout') {
     return null;
@@ -49,6 +50,15 @@ export function EditLayoutOverlay() {
               Drag widgets by their grip handle to reposition. Settings auto-save.
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="inline-flex items-center gap-1 rounded border border-[var(--poe-border)] px-2.5 py-1 text-[var(--poe-text)] transition-colors hover:bg-[var(--poe-surface-subtle)]"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span>Settings</span>
+          </button>
 
           <button
             type="button"

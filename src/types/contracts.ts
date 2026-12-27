@@ -292,6 +292,15 @@ export interface GearDiffResult {
   };
 }
 
+export interface ConfigBundle {
+  version: number;
+  exportedAt: string;
+  settings: AppSettings;
+  layouts: WidgetLayout[];
+  statProfiles: StatWeightProfile[];
+  customThemes: ThemePack[];
+}
+
 export interface HotkeyBindings {
   priceCheck: string;
   currencyExchange: string;

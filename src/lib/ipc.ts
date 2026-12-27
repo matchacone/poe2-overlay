@@ -2,6 +2,7 @@ import { invoke, type InvokeArgs } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
   AppSettings,
+  ConfigBundle,
   ConversionResult,
   CurrencyRate,
   CurrencyTooltip,
@@ -20,6 +21,7 @@ import type {
   PriceFilterSelection,
   RateLimitEvent,
   StatWeightProfile,
+  ThemePack,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
@@ -282,4 +284,32 @@ export async function saveStatProfile(profile: StatWeightProfile): Promise<StatW
 
 export async function importStatProfile(rawJson: string): Promise<StatWeightProfile[]> {
   return invokeCommand<StatWeightProfile[]>('import_stat_profile', { rawJson });
+}
+
+export async function listThemes(): Promise<ThemePack[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<ThemePack[]>('list_themes');
+}
+
+export async function importThemeJson(rawJson: string): Promise<ThemePack> {
+  return invokeCommand<ThemePack>('import_theme_json', { rawJson });
+}
+
+export async function exportConfigBundle(): Promise<string> {
+  return invokeCommand<string>('export_config_bundle');
+}
+
+export async function importConfigBundle(rawJson: string): Promise<ConfigBundle> {
+  return invokeCommand<ConfigBundle>('import_config_bundle', { rawJson });
+}
+
+export async function onOpenSettings(handler: () => void): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) {
+    return () => {};
+  }
+  return listen<void>('overlay://open-settings', () => {
+    handler();
+  });
 }

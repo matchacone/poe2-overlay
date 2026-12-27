@@ -1,5 +1,5 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { GripVertical, X } from 'lucide-react';
+import { GripVertical, Settings, X } from 'lucide-react';
 import { injectDemoFixture, setDemoMode as setDemoModeIpc, updateSettings } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import { BUILTIN_THEMES } from '@/modules/overlay-shell/themes';
@@ -52,6 +52,7 @@ export function DemoToolbar({ inTauri, onClose, onDragStart }: DemoToolbarProps)
   const setDemoBackdrop = useOverlayStore((s) => s.setDemoBackdrop);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
   const setLastParsedItem = useOverlayStore((s) => s.setLastParsedItem);
+  const setSettingsOpen = useOverlayStore((s) => s.setSettingsOpen);
   const setToast = useOverlayStore((s) => s.setToast);
   const [selectedFixtureId, setSelectedFixtureId] = useState<string>('');
 
@@ -252,6 +253,16 @@ export function DemoToolbar({ inTauri, onClose, onDragStart }: DemoToolbarProps)
           ) : null}
         </>
       ) : null}
+
+      <button
+        type="button"
+        onClick={() => setSettingsOpen(true)}
+        aria-label="Open settings"
+        title="Settings"
+        className="rounded p-1 text-[var(--poe-text-muted)] transition-colors hover:bg-[var(--poe-surface-subtle)] hover:text-[var(--poe-accent-bright)]"
+      >
+        <Settings className="h-3.5 w-3.5" />
+      </button>
 
       {inTauri ? (
         <button

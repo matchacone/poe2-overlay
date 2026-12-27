@@ -11,7 +11,9 @@ import {
   isTauriRuntime,
   listDemoFixtures,
   listStatProfiles,
+  listThemes,
   onHotkeyTriggered,
+  onOpenSettings,
   onRateLimit,
   onToast,
   onWindowState,
@@ -19,13 +21,14 @@ import {
 import { useOverlayStore } from '@/lib/store';
 import { CurrencyTickerWidget } from '@/modules/currency-exchange';
 import {
+  BUILTIN_THEMES,
   DemoPreviewStage,
   DemoToolbar,
   EditLayoutOverlay,
   LeaguePromptModal,
+  SettingsDrawer,
   WidgetFrame,
   applyThemePack,
-  getThemeById,
   mergeWithDefaultLayouts,
   useHitRects,
 } from '@/modules/overlay-shell';
@@ -65,6 +68,11 @@ export function App() {
   const setSlotSnapshots = useOverlayStore((s) => s.setSlotSnapshots);
   const setStatProfiles = useOverlayStore((s) => s.setStatProfiles);
   const setActiveProfileId = useOverlayStore((s) => s.setActiveProfileId);
+  const customThemes = useOverlayStore((s) => s.customThemes);
+  const customCss = useOverlayStore((s) => s.customCss);
+  const setCustomThemes = useOverlayStore((s) => s.setCustomThemes);
+  const setCustomCss = useOverlayStore((s) => s.setCustomCss);
+  const setSettingsOpen = useOverlayStore((s) => s.setSettingsOpen);
   const toast = useOverlayStore((s) => s.toast);
   const setToast = useOverlayStore((s) => s.setToast);
   const inTauri = isTauriRuntime();
@@ -72,8 +80,25 @@ export function App() {
   useHitRects();
 
   useEffect(() => {
-    applyThemePack(getThemeById(activeThemeId));
-  }, [activeThemeId]);
+    const allThemes = [...BUILTIN_THEMES, ...customThemes];
+    const resolved = allThemes.find((t) => t.id === activeThemeId) ?? BUILTIN_THEMES[0];
+    applyThemePack(resolved);
+  }, [activeThemeId, customThemes]);
+
+  useEffect(() => {
+    const styleId = 'poe2-custom-css';
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!customCss.trim()) {
+      styleEl?.remove();
+      return;
+    }
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = customCss;
+  }, [customCss]);
 
   useEffect(() => {
     if (!toast) {
@@ -118,6 +143,7 @@ export function App() {
           setDemoMode(loaded.demoMode);
           setActiveThemeId(loaded.activeThemeId);
           setActiveProfileId(loaded.activeProfileId);
+          setCustomCss(loaded.customCss ?? '');
           const initialLeague = loaded.league ?? 'Standard';
           void getCurrencyRates(initialLeague, false)
             .then((rates) => {
@@ -164,6 +190,17 @@ export function App() {
         console.error('list_stat_profiles failed:', err);
       });
 
+    void listThemes()
+      .then((themes) => {
+        if (!cancelled && themes.length > 0) {
+          const builtinIds = new Set(BUILTIN_THEMES.map((t) => t.id));
+          setCustomThemes(themes.filter((t) => !builtinIds.has(t.id)));
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('list_themes failed:', err);
+      });
+
     void getLayouts()
       .then((loaded) => {
         if (!cancelled && loaded) {
@@ -188,6 +225,7 @@ export function App() {
     let unlistenHotkey: (() => void) | undefined;
     let unlistenToast: (() => void) | undefined;
     let unlistenRateLimit: (() => void) | undefined;
+    let unlistenOpenSettings: (() => void) | undefined;
 
     void onWindowState((ws) => {
       if (!cancelled) {
@@ -229,12 +267,21 @@ export function App() {
       unlistenRateLimit = fn;
     });
 
+    void onOpenSettings(() => {
+      if (!cancelled) {
+        setSettingsOpen(true);
+      }
+    }).then((fn) => {
+      unlistenOpenSettings = fn;
+    });
+
     return () => {
       cancelled = true;
       unlistenWindow?.();
       unlistenHotkey?.();
       unlistenToast?.();
       unlistenRateLimit?.();
+      unlistenOpenSettings?.();
     };
   }, [
     inTauri,
@@ -242,6 +289,8 @@ export function App() {
     setActiveThemeId,
     setCurrencyRates,
     setCurrencyTooltips,
+    setCustomCss,
+    setCustomThemes,
     setDemoFixtures,
     setDemoMode,
     setHealth,
@@ -249,6 +298,7 @@ export function App() {
     setLayouts,
     setRateLimit,
     setSettings,
+    setSettingsOpen,
     setSimulatedState,
     setSlotSnapshots,
     setStatProfiles,
@@ -290,6 +340,7 @@ export function App() {
       <DemoPreviewStage />
       <EditLayoutOverlay />
       <LeaguePromptModal />
+      <SettingsDrawer />
 
       {toast ? (
         <div
