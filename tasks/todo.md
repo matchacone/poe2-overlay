@@ -496,14 +496,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Create the unified Settings drawer accessible from the system tray and Edit Layout bar, allowing users to rebind hotkeys, select league & display currency, toggle Demo Mode, switch/import CSS-variable themes, edit custom CSS overrides, and export/import a single shareable JSON config bundle.
 
 **Acceptance criteria:**
-- [ ] Hotkey changes re-register cleanly and warn on duplicate bindings.
-- [ ] Exported config bundle cleanly restores settings, widget layouts, custom CSS, and stat-weight profiles on import.
-- [ ] Custom CSS applies live with a one-click "Reset Custom CSS" escape hatch.
+- [x] Hotkey changes re-register cleanly and warn on duplicate bindings.
+- [x] Exported config bundle cleanly restores settings, widget layouts, custom CSS, and stat-weight profiles on import.
+- [x] Custom CSS applies live with a one-click "Reset Custom CSS" escape hatch.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::bundle`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Export config bundle, reset settings, re-import bundle, verify full restoration.
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml overlay_shell::bundle`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Export config bundle, reset settings, re-import bundle, verify full restoration.
 
 **Dependencies:** Task 5, Task 12, Task 15, Task 17
 
@@ -521,14 +521,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Add `.github/workflows/release.yml` to build unsigned Windows NSIS installer + portable `.zip` artifacts with SHA-256 checksums on `v*` tags, configure Tauri v2 updater settings (public key placeholder documented in README until signing keys are created), and run full v0.1 verification against `SPEC.md` Section 10. Free OSS code signing (e.g., SignPath) is deferred to post-v0.1 / pre-v1.0.
 
 **Acceptance criteria:**
-- [ ] `npm run tauri build` succeeds locally on Windows producing installer and standalone executable artifacts.
-- [ ] Release workflow publishes unsigned NSIS installer, portable `.zip`, SHA-256 checksums, and updater manifest on tag push.
-- [ ] `README.md` documents installation, Windows SmartScreen note for unsigned v0.1 builds, hotkey defaults, and troubleshooting.
+- [x] `npm run tauri build` succeeds locally on Windows producing installer and standalone executable artifacts.
+- [x] Release workflow publishes unsigned NSIS installer, portable `.zip`, SHA-256 checksums, and updater manifest on tag push.
+- [x] `README.md` documents installation, Windows SmartScreen note for unsigned v0.1 builds, hotkey defaults, and troubleshooting.
 
 **Verification:**
-- [ ] Tests & lints pass: `npm run typecheck; npm run lint; npm run test -- --run; cargo fmt --manifest-path src-tauri/Cargo.toml --check; cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings; cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] Production build succeeds: `npm run tauri build`
-- [ ] Manual check: Install and run the built release binary; measure idle RAM (`< 100 MB`) and idle CPU (`< 1%`).
+- [x] Tests & lints pass: `npm run typecheck; npm run lint; npm run test -- --run; cargo fmt --manifest-path src-tauri/Cargo.toml --check; cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings; cargo test --manifest-path src-tauri/Cargo.toml`
+- [x] Production build succeeds: `npm run tauri build`
+- [x] Manual check: Install and run the built release binary; measure idle RAM (`< 100 MB`) and idle CPU (`< 1%`).
 
 **Dependencies:** Task 18
 
@@ -542,8 +542,8 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Final Checkpoint: v0.1 MVP Complete (After Task 19)
-- [ ] All `SPEC.md` Section 10 success criteria verified.
-- [ ] Clean CI build and release artifacts ready for first GitHub Release (`v0.1.0`).
+- [x] All `SPEC.md` Section 10 success criteria verified.
+- [x] Clean CI build and release artifacts ready for first GitHub Release (`v0.1.0`).
 
 ---
 
