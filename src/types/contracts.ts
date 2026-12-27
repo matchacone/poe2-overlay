@@ -241,6 +241,57 @@ export interface RateLimitEvent {
   remaining: number;
 }
 
+export type EquipmentSlot =
+  | 'weapon_main'
+  | 'weapon_off'
+  | 'helm'
+  | 'body'
+  | 'gloves'
+  | 'boots'
+  | 'belt'
+  | 'amulet'
+  | 'ring_1'
+  | 'ring_2';
+
+export interface GearSlotSnapshot {
+  slot: EquipmentSlot;
+  item: ParsedItem;
+  savedAt: string;
+}
+
+export interface StatWeightProfile {
+  id: string;
+  name: string;
+  description: string;
+  version: number;
+  weights: Record<string, number>;
+  openPrefixValue: number;
+  openSuffixValue: number;
+}
+
+export interface StatDelta {
+  statKey: string;
+  label: string;
+  equippedValue: number;
+  candidateValue: number;
+  delta: number;
+  weightedScoreDelta: number;
+}
+
+export interface GearDiffResult {
+  slot: EquipmentSlot;
+  profileId: string;
+  equippedScore: number;
+  candidateScore: number;
+  totalDeltaScore: number;
+  verdict: 'upgrade' | 'sidegrade' | 'downgrade';
+  statDeltas: StatDelta[];
+  affixComparison: {
+    equipped: AffixSlotSummary | null;
+    candidate: AffixSlotSummary | null;
+  };
+}
+
 export interface HotkeyBindings {
   priceCheck: string;
   currencyExchange: string;

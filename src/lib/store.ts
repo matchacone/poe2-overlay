@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import starterBalancedRaw from '@data/profiles/starter-balanced.json';
 import { cloneDefaultLayouts } from '@/modules/overlay-shell/layout';
 import { DEFAULT_THEME_ID } from '@/modules/overlay-shell/themes';
 import type {
@@ -7,15 +8,19 @@ import type {
   CurrencyTooltip,
   DemoBackdropMode,
   DemoFixture,
+  GearSlotSnapshot,
   HealthStatus,
   LeagueInfo,
   OverlayPreviewState,
   OverlayWindowState,
   ParsedItem,
   RateLimitEvent,
+  StatWeightProfile,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
+
+const DEFAULT_PROFILE = starterBalancedRaw as StatWeightProfile;
 
 interface OverlayState {
   health: HealthStatus | null;
@@ -35,6 +40,9 @@ interface OverlayState {
   converterPair: [string, string];
   leaguePromptDismissed: boolean;
   rateLimit: RateLimitEvent | null;
+  slotSnapshots: GearSlotSnapshot[];
+  statProfiles: StatWeightProfile[];
+  activeProfileId: string;
   setHealth: (health: HealthStatus | null) => void;
   setWindowState: (windowState: OverlayWindowState | null) => void;
   setSettings: (settings: AppSettings | null) => void;
@@ -54,6 +62,9 @@ interface OverlayState {
   setConverterPair: (pair: [string, string]) => void;
   setLeaguePromptDismissed: (dismissed: boolean) => void;
   setRateLimit: (rateLimit: RateLimitEvent | null) => void;
+  setSlotSnapshots: (snapshots: GearSlotSnapshot[]) => void;
+  setStatProfiles: (profiles: StatWeightProfile[]) => void;
+  setActiveProfileId: (profileId: string) => void;
 }
 
 export const useOverlayStore = create<OverlayState>((set, get) => ({
@@ -74,6 +85,9 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   converterPair: ['divine', 'exalted'],
   leaguePromptDismissed: false,
   rateLimit: null,
+  slotSnapshots: [],
+  statProfiles: [DEFAULT_PROFILE],
+  activeProfileId: DEFAULT_PROFILE.id,
   setHealth: (health) => set({ health }),
   setWindowState: (windowState) => set({ windowState }),
   setSettings: (settings) => set({ settings }),
@@ -103,4 +117,7 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   setConverterPair: (converterPair) => set({ converterPair }),
   setLeaguePromptDismissed: (leaguePromptDismissed) => set({ leaguePromptDismissed }),
   setRateLimit: (rateLimit) => set({ rateLimit }),
+  setSlotSnapshots: (slotSnapshots) => set({ slotSnapshots }),
+  setStatProfiles: (statProfiles) => set({ statProfiles }),
+  setActiveProfileId: (activeProfileId) => set({ activeProfileId }),
 }));

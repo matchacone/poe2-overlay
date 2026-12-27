@@ -5,10 +5,12 @@ import {
   getCurrencyTooltips,
   getLayouts,
   getSettings,
+  getSlotSnapshots,
   getWindowState,
   healthCheck,
   isTauriRuntime,
   listDemoFixtures,
+  listStatProfiles,
   onHotkeyTriggered,
   onRateLimit,
   onToast,
@@ -60,6 +62,9 @@ export function App() {
   const setCurrencyRates = useOverlayStore((s) => s.setCurrencyRates);
   const setCurrencyTooltips = useOverlayStore((s) => s.setCurrencyTooltips);
   const setRateLimit = useOverlayStore((s) => s.setRateLimit);
+  const setSlotSnapshots = useOverlayStore((s) => s.setSlotSnapshots);
+  const setStatProfiles = useOverlayStore((s) => s.setStatProfiles);
+  const setActiveProfileId = useOverlayStore((s) => s.setActiveProfileId);
   const toast = useOverlayStore((s) => s.toast);
   const setToast = useOverlayStore((s) => s.setToast);
   const inTauri = isTauriRuntime();
@@ -112,6 +117,7 @@ export function App() {
           setSettings(loaded);
           setDemoMode(loaded.demoMode);
           setActiveThemeId(loaded.activeThemeId);
+          setActiveProfileId(loaded.activeProfileId);
           const initialLeague = loaded.league ?? 'Standard';
           void getCurrencyRates(initialLeague, false)
             .then((rates) => {
@@ -136,6 +142,26 @@ export function App() {
       })
       .catch((err: unknown) => {
         console.error('get_currency_tooltips failed:', err);
+      });
+
+    void getSlotSnapshots()
+      .then((snapshots) => {
+        if (!cancelled && snapshots.length > 0) {
+          setSlotSnapshots(snapshots);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('get_slot_snapshots failed:', err);
+      });
+
+    void listStatProfiles()
+      .then((profiles) => {
+        if (!cancelled && profiles.length > 0) {
+          setStatProfiles(profiles);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('list_stat_profiles failed:', err);
       });
 
     void getLayouts()
@@ -212,6 +238,7 @@ export function App() {
     };
   }, [
     inTauri,
+    setActiveProfileId,
     setActiveThemeId,
     setCurrencyRates,
     setCurrencyTooltips,
@@ -223,6 +250,8 @@ export function App() {
     setRateLimit,
     setSettings,
     setSimulatedState,
+    setSlotSnapshots,
+    setStatProfiles,
     setToast,
     setWindowState,
   ]);

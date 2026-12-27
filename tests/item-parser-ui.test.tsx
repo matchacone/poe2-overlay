@@ -139,7 +139,7 @@ describe('Item parser UI: inspector, fixture selector, and toast', () => {
     render(<App />);
 
     expect(screen.getByText('Blight Volley — Dyad Crossbow')).toBeInTheDocument();
-    expect(screen.getByText('353.1')).toBeInTheDocument();
+    expect(screen.getAllByText('353.1').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/\(estimated\)/)).toBeInTheDocument();
   });
 

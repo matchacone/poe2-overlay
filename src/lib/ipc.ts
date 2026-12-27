@@ -6,6 +6,9 @@ import type {
   CurrencyRate,
   CurrencyTooltip,
   DemoFixture,
+  EquipmentSlot,
+  GearDiffResult,
+  GearSlotSnapshot,
   HealthStatus,
   HitRect,
   HotkeyAction,
@@ -16,6 +19,7 @@ import type {
   PriceCheckResult,
   PriceFilterSelection,
   RateLimitEvent,
+  StatWeightProfile,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
@@ -221,4 +225,61 @@ export async function onRateLimit(
   return listen<RateLimitEvent>('overlay://rate-limit', (event) => {
     handler(event.payload);
   });
+}
+
+export async function getSlotSnapshots(): Promise<GearSlotSnapshot[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<GearSlotSnapshot[]>('get_slot_snapshots');
+}
+
+export async function pinSlotSnapshot(
+  slot: EquipmentSlot,
+  item: ParsedItem,
+): Promise<GearSlotSnapshot[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<GearSlotSnapshot[]>('pin_slot_snapshot', { slot, item });
+}
+
+export async function clearSlotSnapshot(slot: EquipmentSlot): Promise<GearSlotSnapshot[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<GearSlotSnapshot[]>('clear_slot_snapshot', { slot });
+}
+
+export async function compareItemToSlot(
+  slot: EquipmentSlot,
+  candidate: ParsedItem,
+  profileId: string,
+): Promise<GearDiffResult | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<GearDiffResult>('compare_item_to_slot', {
+    slot,
+    candidate,
+    profileId,
+  });
+}
+
+export async function listStatProfiles(): Promise<StatWeightProfile[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<StatWeightProfile[]>('list_stat_profiles');
+}
+
+export async function saveStatProfile(profile: StatWeightProfile): Promise<StatWeightProfile[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<StatWeightProfile[]>('save_stat_profile', { profile });
+}
+
+export async function importStatProfile(rawJson: string): Promise<StatWeightProfile[]> {
+  return invokeCommand<StatWeightProfile[]>('import_stat_profile', { rawJson });
 }
