@@ -6,7 +6,9 @@ import {
   getWindowState,
   healthCheck,
   isTauriRuntime,
+  listDemoFixtures,
   onHotkeyTriggered,
+  onToast,
   onWindowState,
 } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
@@ -48,6 +50,10 @@ export function App() {
   const setDemoMode = useOverlayStore((s) => s.setDemoMode);
   const setActiveThemeId = useOverlayStore((s) => s.setActiveThemeId);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
+  const setDemoFixtures = useOverlayStore((s) => s.setDemoFixtures);
+  const setLastParsedItem = useOverlayStore((s) => s.setLastParsedItem);
+  const toast = useOverlayStore((s) => s.toast);
+  const setToast = useOverlayStore((s) => s.setToast);
   const inTauri = isTauriRuntime();
 
   useHitRects();
@@ -55,6 +61,16 @@ export function App() {
   useEffect(() => {
     applyThemePack(getThemeById(activeThemeId));
   }, [activeThemeId]);
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setToast(null);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [setToast, toast]);
 
   useEffect(() => {
     if (!inTauri) {
@@ -104,8 +120,19 @@ export function App() {
         console.error('get_layouts failed:', err);
       });
 
+    void listDemoFixtures()
+      .then((fixtures) => {
+        if (!cancelled && fixtures.length > 0) {
+          setDemoFixtures(fixtures);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('list_demo_fixtures failed:', err);
+      });
+
     let unlistenWindow: (() => void) | undefined;
     let unlistenHotkey: (() => void) | undefined;
+    let unlistenToast: (() => void) | undefined;
 
     void onWindowState((ws) => {
       if (!cancelled) {
@@ -115,30 +142,47 @@ export function App() {
       unlistenWindow = fn;
     });
 
-    void onHotkeyTriggered(({ action }) => {
+    void onHotkeyTriggered(({ action, item }) => {
       if (cancelled) {
         return;
       }
       const targetState = HOTKEY_TO_STATE[action];
+      if (item) {
+        setLastParsedItem(item);
+        setSimulatedState(targetState);
+        return;
+      }
       const current = useOverlayStore.getState().simulatedState;
       setSimulatedState(current === targetState ? 'idle' : targetState);
     }).then((fn) => {
       unlistenHotkey = fn;
     });
 
+    void onToast((payload) => {
+      if (!cancelled) {
+        setToast(payload);
+      }
+    }).then((fn) => {
+      unlistenToast = fn;
+    });
+
     return () => {
       cancelled = true;
       unlistenWindow?.();
       unlistenHotkey?.();
+      unlistenToast?.();
     };
   }, [
     inTauri,
     setActiveThemeId,
+    setDemoFixtures,
     setDemoMode,
     setHealth,
+    setLastParsedItem,
     setLayouts,
     setSettings,
     setSimulatedState,
+    setToast,
     setWindowState,
   ]);
 
@@ -173,6 +217,25 @@ export function App() {
 
       <DemoPreviewStage />
       <EditLayoutOverlay />
+
+      {toast ? (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="overlay-toast"
+          className="poe-panel poe-panel-elevated pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 px-3.5 py-2 text-xs shadow-lg"
+          style={{
+            borderColor:
+              toast.level === 'error'
+                ? 'var(--poe-bad)'
+                : toast.level === 'warn'
+                  ? 'var(--poe-warn)'
+                  : 'var(--poe-border-strong)',
+          }}
+        >
+          <span className="text-[var(--poe-text)]">{toast.message}</span>
+        </div>
+      ) : null}
     </main>
   );
 }

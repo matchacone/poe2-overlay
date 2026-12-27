@@ -2,10 +2,14 @@ import { invoke, type InvokeArgs } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
   AppSettings,
+  DemoFixture,
   HealthStatus,
   HitRect,
+  HotkeyAction,
   HotkeyEventPayload,
   OverlayWindowState,
+  ParsedItem,
+  ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
 
@@ -95,6 +99,36 @@ export async function onHotkeyTriggered(
     return () => {};
   }
   return listen<HotkeyEventPayload>('overlay://hotkey-triggered', (event) => {
+    handler(event.payload);
+  });
+}
+
+export async function parseItemText(rawText: string): Promise<ParsedItem> {
+  return invokeCommand<ParsedItem>('parse_item_text', { rawText });
+}
+
+export async function listDemoFixtures(): Promise<DemoFixture[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<DemoFixture[]>('list_demo_fixtures');
+}
+
+export async function injectDemoFixture(
+  fixtureId: string,
+  action: HotkeyAction,
+): Promise<ParsedItem | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<ParsedItem>('inject_demo_fixture', { fixtureId, action });
+}
+
+export async function onToast(handler: (payload: ToastPayload) => void): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) {
+    return () => {};
+  }
+  return listen<ToastPayload>('overlay://toast', (event) => {
     handler(event.payload);
   });
 }

@@ -1,9 +1,9 @@
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { GripVertical, X } from 'lucide-react';
-import { setDemoMode as setDemoModeIpc, updateSettings } from '@/lib/ipc';
+import { injectDemoFixture, setDemoMode as setDemoModeIpc, updateSettings } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import { BUILTIN_THEMES } from '@/modules/overlay-shell/themes';
-import type { DemoBackdropMode, OverlayPreviewState } from '@/types/contracts';
+import type { DemoBackdropMode, HotkeyAction, OverlayPreviewState } from '@/types/contracts';
 
 const THEME_LABELS: Record<string, string> = {
   'poe2-native-dark': 'PoE 2 Dark',
@@ -44,12 +44,51 @@ export function DemoToolbar({ inTauri, onClose, onDragStart }: DemoToolbarProps)
   const activeThemeId = useOverlayStore((s) => s.activeThemeId);
   const demoBackdrop = useOverlayStore((s) => s.demoBackdrop);
   const simulatedState = useOverlayStore((s) => s.simulatedState);
+  const demoFixtures = useOverlayStore((s) => s.demoFixtures);
   const setDemoMode = useOverlayStore((s) => s.setDemoMode);
   const setWindowState = useOverlayStore((s) => s.setWindowState);
   const setSettings = useOverlayStore((s) => s.setSettings);
   const setActiveThemeId = useOverlayStore((s) => s.setActiveThemeId);
   const setDemoBackdrop = useOverlayStore((s) => s.setDemoBackdrop);
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
+  const setLastParsedItem = useOverlayStore((s) => s.setLastParsedItem);
+  const setToast = useOverlayStore((s) => s.setToast);
+  const [selectedFixtureId, setSelectedFixtureId] = useState<string>('');
+
+  const effectiveFixtureId =
+    selectedFixtureId && demoFixtures.some((f) => f.id === selectedFixtureId)
+      ? selectedFixtureId
+      : (demoFixtures[0]?.id ?? '');
+
+  const handleInjectFixture = () => {
+    if (!effectiveFixtureId) {
+      return;
+    }
+    const targetAction: HotkeyAction =
+      simulatedState === 'gear-compare' ? 'gearCompare' : 'priceCheck';
+
+    if (!inTauri) {
+      setToast({
+        level: 'info',
+        message: 'Fixture injection runs through the Tauri item parser backend.',
+      });
+      return;
+    }
+
+    void injectDemoFixture(effectiveFixtureId, targetAction)
+      .then((parsed) => {
+        if (parsed) {
+          setLastParsedItem(parsed);
+          setSimulatedState(targetAction === 'gearCompare' ? 'gear-compare' : 'price-check');
+        }
+      })
+      .catch((err: unknown) => {
+        setToast({
+          level: 'warn',
+          message: err instanceof Error ? err.message : 'Failed to inject demo fixture.',
+        });
+      });
+  };
 
   const handleToggleMode = () => {
     const next = !demoMode;
@@ -184,6 +223,33 @@ export function DemoToolbar({ inTauri, onClose, onDragStart }: DemoToolbarProps)
               );
             })}
           </div>
+
+          {demoFixtures.length > 0 ? (
+            <>
+              <span className="h-4 w-px bg-[var(--poe-border)]" aria-hidden="true" />
+              <div className="flex items-center gap-1" role="group" aria-label="Demo fixture injector">
+                <select
+                  aria-label="Demo item fixture"
+                  value={effectiveFixtureId}
+                  onChange={(e) => setSelectedFixtureId(e.target.value)}
+                  className="max-w-[160px] rounded border border-[var(--poe-border)] bg-[var(--poe-surface-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--poe-text)] focus:border-[var(--poe-border-strong)] focus:outline-none"
+                >
+                  {demoFixtures.map((fixture) => (
+                    <option key={fixture.id} value={fixture.id}>
+                      {fixture.category}: {fixture.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleInjectFixture}
+                  className="rounded border border-[var(--poe-border-strong)] bg-[var(--poe-accent)]/20 px-2 py-0.5 text-[var(--poe-accent-bright)] transition-colors hover:bg-[var(--poe-accent)]/30"
+                >
+                  Inject
+                </button>
+              </div>
+            </>
+          ) : null}
         </>
       ) : null}
 

@@ -49,8 +49,98 @@ export interface ViewportSize {
 
 export type HotkeyAction = 'priceCheck' | 'currencyExchange' | 'gearCompare' | 'editLayout';
 
+export type ItemRarity =
+  | 'normal'
+  | 'magic'
+  | 'rare'
+  | 'unique'
+  | 'currency'
+  | 'gem'
+  | 'waystone'
+  | 'divinationCard'
+  | 'unknown';
+
+export type ModKind =
+  | 'implicit'
+  | 'explicit'
+  | 'enchant'
+  | 'rune'
+  | 'desecrated'
+  | 'corrupted'
+  | 'grantedSkill'
+  | 'unknown';
+
+export interface ItemMod {
+  rawText: string;
+  normalizedTemplate: string;
+  values: number[];
+  kind: ModKind;
+  isPrefix: boolean | null;
+  tier: number | null;
+  modFamily: string | null;
+  tags: string[];
+}
+
+export interface AffixSlotSummary {
+  prefixesUsed: number;
+  prefixesMax: number;
+  suffixesUsed: number;
+  suffixesMax: number;
+  isEstimated: boolean;
+}
+
+export interface WeaponStats {
+  physicalDps: number;
+  elementalDps: number;
+  chaosDps: number;
+  totalDps: number;
+  critChance: number;
+  attacksPerSecond: number;
+}
+
+export interface DefenseStats {
+  armour: number | null;
+  evasion: number | null;
+  energyShield: number | null;
+  blockChance: number | null;
+  spirit: number | null;
+}
+
+export interface ParsedItem {
+  rawText: string;
+  itemClass: string;
+  rarity: ItemRarity;
+  name: string | null;
+  baseType: string;
+  itemLevel: number | null;
+  quality: number | null;
+  stackSize: [number, number] | null;
+  sockets: number;
+  corrupted: boolean;
+  unidentified: boolean;
+  advancedDataPresent: boolean;
+  weaponStats: WeaponStats | null;
+  defenseStats: DefenseStats | null;
+  mods: ItemMod[];
+  affixSummary: AffixSlotSummary | null;
+}
+
+export interface DemoFixture {
+  id: string;
+  label: string;
+  category: string;
+  rawText: string;
+}
+
+export interface ToastPayload {
+  level: 'info' | 'warn' | 'error';
+  message: string;
+}
+
 export interface HotkeyEventPayload {
   action: HotkeyAction;
+  item?: ParsedItem | null;
+  error?: string | null;
 }
 
 export interface HotkeyBindings {

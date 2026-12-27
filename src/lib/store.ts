@@ -4,9 +4,12 @@ import { DEFAULT_THEME_ID } from '@/modules/overlay-shell/themes';
 import type {
   AppSettings,
   DemoBackdropMode,
+  DemoFixture,
   HealthStatus,
   OverlayPreviewState,
   OverlayWindowState,
+  ParsedItem,
+  ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
 
@@ -19,6 +22,9 @@ interface OverlayState {
   activeThemeId: string;
   demoBackdrop: DemoBackdropMode;
   simulatedState: OverlayPreviewState;
+  demoFixtures: DemoFixture[];
+  lastParsedItem: ParsedItem | null;
+  toast: ToastPayload | null;
   setHealth: (health: HealthStatus | null) => void;
   setWindowState: (windowState: OverlayWindowState | null) => void;
   setSettings: (settings: AppSettings | null) => void;
@@ -29,6 +35,9 @@ interface OverlayState {
   setActiveThemeId: (themeId: string) => void;
   setDemoBackdrop: (backdrop: DemoBackdropMode) => void;
   setSimulatedState: (state: OverlayPreviewState) => void;
+  setDemoFixtures: (fixtures: DemoFixture[]) => void;
+  setLastParsedItem: (item: ParsedItem | null) => void;
+  setToast: (toast: ToastPayload | null) => void;
 }
 
 export const useOverlayStore = create<OverlayState>((set, get) => ({
@@ -40,6 +49,9 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   activeThemeId: DEFAULT_THEME_ID,
   demoBackdrop: 'transparent',
   simulatedState: 'idle',
+  demoFixtures: [],
+  lastParsedItem: null,
+  toast: null,
   setHealth: (health) => set({ health }),
   setWindowState: (windowState) => set({ windowState }),
   setSettings: (settings) => set({ settings }),
@@ -60,4 +72,7 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   setActiveThemeId: (activeThemeId) => set({ activeThemeId }),
   setDemoBackdrop: (demoBackdrop) => set({ demoBackdrop }),
   setSimulatedState: (simulatedState) => set({ simulatedState }),
+  setDemoFixtures: (demoFixtures) => set({ demoFixtures }),
+  setLastParsedItem: (lastParsedItem) => set({ lastParsedItem }),
+  setToast: (toast) => set({ toast }),
 }));
