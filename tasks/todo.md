@@ -243,15 +243,15 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Implement the local `rusqlite` cache (`cache.db` in app data dir) with TTL expiration, active PoE 2 league discovery, and a `MarketDataProvider` trait backed by community aggregator feeds (currencies, uniques, 7d sparkline series) with stale-cache fallback on timeout/errors.
 
 **Acceptance criteria:**
-- [ ] Fresh aggregator data caches locally with configured TTLs (5 min currency, 10 min uniques, 1 h leagues).
-- [ ] `AppSettings.league` defaults to `null` until chosen via the first-launch prompt.
-- [ ] Network failure or HTTP 500 returns last cached entries with `isStale: true` instead of failing hard.
-- [ ] Mocked HTTP tests verify JSON decoding, TTL expiry, and stale fallback behavior.
+- [x] Fresh aggregator data caches locally with configured TTLs (5 min currency, 10 min uniques, 1 h leagues).
+- [x] `AppSettings.league` defaults to `null` until chosen via the first-launch prompt.
+- [x] Network failure or HTTP 500 returns last cached entries with `isStale: true` instead of failing hard.
+- [x] Mocked HTTP tests verify JSON decoding, TTL expiry, and stale fallback behavior.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml market_client::cache`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Fetch currency rates once, disconnect network, reload and verify `isStale: true` renders cached rates.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml market_client::cache`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Fetch currency rates once, disconnect network, reload and verify `isStale: true` renders cached rates.
 
 **Dependencies:** Task 1
 
@@ -269,14 +269,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Create a compact `LeaguePromptModal` shown automatically when `AppSettings.league === null`, populated via `get_leagues()` (with offline/fallback entries if unreachable). Selecting a league persists it to `settings.json` and unlocks market features; users can change it later from Settings.
 
 **Acceptance criteria:**
-- [ ] When `settings.league` is `null`, the modal opens once on launch and reports its `HitRect` so it is clickable over the overlay.
-- [ ] Selecting a league saves `settings.league` via `update_settings` and dismisses the modal across future launches.
-- [ ] Offline failure still offers a clear fallback option and retry button without blocking Demo Mode.
+- [x] When `settings.league` is `null`, the modal opens once on launch and reports its `HitRect` so it is clickable over the overlay.
+- [x] Selecting a league saves `settings.league` via `update_settings` and dismisses the modal across future launches.
+- [x] Offline failure still offers a clear fallback option and retry button without blocking Demo Mode.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Clear `league` in `settings.json`, launch app, select a league, restart and verify prompt does not reappear.
+- [x] Tests pass: `npm run test -- --run`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Clear `league` in `settings.json`, launch app, select a league, restart and verify prompt does not reappear.
 
 **Dependencies:** Task 5, Task 9
 
@@ -293,14 +293,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Implement `convert_currency` backend logic, bundle `data/currency-tooltips.json` with plain-English explanations of common PoE 2 currencies (Exalted, Divine, Chaos, Regal, Alchemy, Orb of Annulment, etc.), and build the interactive Currency Exchange popup (`Ctrl+E`) with swap button, inline SVG 7-day sparklines, staleness badge, and hover tooltips.
 
 **Acceptance criteria:**
-- [ ] Converting any pair bidirectionally produces accurate Exalted/Divine normalized values and handles `0`/empty input cleanly.
-- [ ] Each currency displays a 7-day sparkline and `%` change plus a plain-English tooltip explaining what it does.
-- [ ] Stale cache badge clearly indicates offline/aged data.
+- [x] Converting any pair bidirectionally produces accurate Exalted/Divine normalized values and handles `0`/empty input cleanly.
+- [x] Each currency displays a 7-day sparkline and `%` change plus a plain-English tooltip explaining what it does.
+- [x] Stale cache badge clearly indicates offline/aged data.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml currency_exchange`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Open Currency Exchange popup (`Ctrl+E` or Demo button), convert Divine ↔ Exalted, hover tooltips.
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml currency_exchange`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Open Currency Exchange popup (`Ctrl+E` or Demo button), convert Divine ↔ Exalted, hover tooltips.
 
 **Dependencies:** Task 5, Task 9, Task 10
 
@@ -319,14 +319,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Build a compact, draggable, pinnable Currency Rate Ticker widget that sits unobtrusively on screen displaying user-selected pairs (default `Divine / Exalted`, `Chaos / Exalted`), 7d delta pill, and quick-click to open the full converter popup.
 
 **Acceptance criteria:**
-- [ ] Ticker respects Edit Layout drag, pin, opacity, and scale controls and registers its `HitRect` cleanly.
-- [ ] Hovering shows quick tooltip; clicking opens the Currency Converter preloaded to that pair.
-- [ ] Non-hovered space around the ticker remains click-through.
+- [x] Ticker respects Edit Layout drag, pin, opacity, and scale controls and registers its `HitRect` cleanly.
+- [x] Hovering shows quick tooltip; clicking opens the Currency Converter preloaded to that pair.
+- [x] Non-hovered space around the ticker remains click-through.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Pin ticker to top-right in Edit Layout mode, confirm clicks pass through everywhere except the ticker itself.
+- [x] Tests pass: `npm run test -- --run`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Pin ticker to top-right in Edit Layout mode, confirm clicks pass through everywhere except the ticker itself.
 
 **Dependencies:** Task 11
 
@@ -340,10 +340,10 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 4: Market Client & Currency Exchange (After Tasks 9–12)
-- [ ] Cached currency lookup completes in `< 100 ms`.
-- [ ] First-launch challenge league prompt saves selection and does not repeat.
-- [ ] Offline stale-cache indicator verified.
-- [ ] Pinned ticker + converter popup verified in Demo Mode.
+- [x] Cached currency lookup completes in `< 100 ms`.
+- [x] First-launch challenge league prompt saves selection and does not repeat.
+- [x] Offline stale-cache indicator verified.
+- [x] Pinned ticker + converter popup verified in Demo Mode.
 
 ---
 
