@@ -437,14 +437,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Persist pinned equipped gear per slot (`weapon_main` through `ring_2`) locally as JSON, compute normalized stat deltas between equipped and candidate items, compare weapon DPS / defenses, and summarize open prefix/suffix craftability.
 
 **Acceptance criteria:**
-- [ ] Pinning or clearing a slot persists across restarts.
-- [ ] `compare_item_to_slot` returns accurate per-stat deltas, weapon DPS delta, and prefix/suffix slot comparisons.
-- [ ] Rust unit tests cover upgrades, downgrades, sidegrades, and missing-slot edge cases.
+- [x] Pinning or clearing a slot persists across restarts.
+- [x] `compare_item_to_slot` returns accurate per-stat deltas, weapon DPS delta, and prefix/suffix slot comparisons.
+- [x] Rust unit tests cover upgrades, downgrades, sidegrades, and missing-slot edge cases.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml gear_compare`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Pin a weapon fixture to `weapon_main` and compare another fixture against it.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml gear_compare`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Pin a weapon fixture to `weapon_main` and compare another fixture against it.
 
 **Dependencies:** Task 5, Task 8
 
@@ -461,14 +461,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Ship `data/profiles/starter-balanced.json`, support creating/editing/importing stat-weight profiles, and build the `GearComparePopup` (`Ctrl+Shift+D`) displaying equipped-slot selector, `VerdictBadge` (Upgrade/Sidegrade/Downgrade), side-by-side stat delta table, and prefix/suffix craftability indicators.
 
 **Acceptance criteria:**
-- [ ] Editing a stat weight or switching profiles immediately updates the verdict and weighted score delta.
-- [ ] Importing invalid JSON shows a clear inline validation error without overwriting existing profiles.
-- [ ] Open prefix/suffix slots display clearly (with an "(estimated)" badge when captured via plain `Ctrl+C`).
+- [x] Editing a stat weight or switching profiles immediately updates the verdict and weighted score delta.
+- [x] Importing invalid JSON shows a clear inline validation error without overwriting existing profiles.
+- [x] Open prefix/suffix slots display clearly (with an "(estimated)" badge when captured via plain `Ctrl+C`).
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml gear_compare::profiles`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Open Gear Compare popup, pin an item, adjust Life weight, verify score/verdict updates live.
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml gear_compare::profiles`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Open Gear Compare popup, pin an item, adjust Life weight, verify score/verdict updates live.
 
 **Dependencies:** Task 16
 
@@ -484,9 +484,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 6: Gear Compare (After Tasks 16–17)
-- [ ] Slot snapshots persist across restarts.
-- [ ] Stat-weight edits and JSON profile import validated cleanly.
-- [ ] Verdict badges and affix bars match both PoE 2 Native Dark and Clean Minimal Dark themes.
+- [x] Slot snapshots persist across restarts.
+- [x] Stat-weight edits and JSON profile import validated cleanly.
+- [x] Verdict badges and affix bars match both PoE 2 Native Dark and Clean Minimal Dark themes.
 
 ---
 
