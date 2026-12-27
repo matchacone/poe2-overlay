@@ -1,3 +1,4 @@
+pub mod bundle;
 pub mod hit_test;
 pub mod hotkeys;
 pub mod storage;
@@ -8,6 +9,7 @@ pub mod window_tracker;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use bundle::{ThemePack, ThemeStore};
 use hit_test::HitTestEngine;
 use hotkeys::HotkeyBindings;
 use serde::{Deserialize, Serialize};
@@ -56,6 +58,8 @@ pub struct OverlayRuntimeState {
     pub snapshot_store: OnceLock<SnapshotStore>,
     pub stat_profiles: Mutex<Vec<StatWeightProfile>>,
     pub profile_store: OnceLock<ProfileStore>,
+    pub custom_themes: Mutex<Vec<ThemePack>>,
+    pub theme_store: OnceLock<ThemeStore>,
 }
 
 impl OverlayRuntimeState {
@@ -78,6 +82,8 @@ impl OverlayRuntimeState {
             snapshot_store: OnceLock::new(),
             stat_profiles: Mutex::new(vec![default_profile()]),
             profile_store: OnceLock::new(),
+            custom_themes: Mutex::new(Vec::new()),
+            theme_store: OnceLock::new(),
         }
     }
 }

@@ -28,6 +28,10 @@ use market_client::aggregator::{
 use market_client::cache::MarketCache;
 use market_client::trade2::{Trade2Client, TradeError};
 use market_client::{CurrencyRate, LeagueInfo, MarketService};
+use overlay_shell::bundle::{
+    builtin_themes, export_bundle_json, parse_and_validate_bundle, parse_theme_json, upsert_theme,
+    ConfigBundle, ThemePack, ThemeStore,
+};
 use overlay_shell::hit_test::{physical_to_logical, HitRect};
 use overlay_shell::hotkeys::{self, HotkeyAction, HotkeyEventPayload, HOTKEY_TRIGGERED_EVENT};
 use overlay_shell::storage::{
@@ -41,12 +45,15 @@ use price_check::filters::{build_default_filters, build_trade_query_payload};
 use price_check::instant::{demo_fallback_unique_rates, lookup_instant_price_from_rates};
 use price_check::stats::summarize_listings;
 use price_check::{PriceCheckResult, PriceFilterSelection};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 use tracing_subscriber::EnvFilter;
 
 pub const WINDOW_STATE_EVENT: &str = "overlay://window-state";
 pub const RATE_LIMIT_EVENT: &str = "overlay://rate-limit";
+pub const OPEN_SETTINGS_EVENT: &str = "overlay://open-settings";
 
 #[tauri::command]
 fn health_check() -> HealthStatus {
@@ -607,6 +614,125 @@ fn import_stat_profile(
     save_stat_profile(parsed, state)
 }
 
+#[tauri::command]
+fn list_themes(state: State<'_, OverlayRuntimeState>) -> Vec<ThemePack> {
+    let mut all = builtin_themes();
+    if let Ok(custom) = state.custom_themes.lock() {
+        all.extend(custom.iter().cloned());
+    }
+    all
+}
+
+#[tauri::command]
+fn import_theme_json(
+    raw_json: String,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<ThemePack, IpcError> {
+    let parsed = parse_theme_json(&raw_json).map_err(IpcError::from)?;
+    let (saved_theme, updated_list) = {
+        let mut guard = state
+            .custom_themes
+            .lock()
+            .map_err(|_| IpcError::from(AppError::Internal("theme lock poisoned".to_string())))?;
+        let theme = upsert_theme(&mut guard, parsed).map_err(IpcError::from)?;
+        (theme, guard.clone())
+    };
+    if let Some(store) = state.theme_store.get() {
+        store.save(&updated_list).map_err(IpcError::from)?;
+    }
+    Ok(saved_theme)
+}
+
+#[tauri::command]
+fn export_config_bundle(state: State<'_, OverlayRuntimeState>) -> Result<String, IpcError> {
+    let settings = state.settings.lock().map(|g| g.clone()).unwrap_or_default();
+    let layouts = state
+        .layouts
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| overlay_shell::storage::default_layouts());
+    let profiles = state
+        .stat_profiles
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| vec![default_profile()]);
+    let themes = state
+        .custom_themes
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
+
+    export_bundle_json(settings, layouts, profiles, themes).map_err(IpcError::from)
+}
+
+#[tauri::command]
+fn import_config_bundle(
+    raw_json: String,
+    app: AppHandle,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<ConfigBundle, IpcError> {
+    let bundle = parse_and_validate_bundle(&raw_json).map_err(IpcError::from)?;
+
+    if let Some(store) = state.config_store.lock().ok().and_then(|g| g.clone()) {
+        store
+            .save_settings(&bundle.settings)
+            .map_err(IpcError::from)?;
+        store
+            .save_layouts(&bundle.layouts)
+            .map_err(IpcError::from)?;
+    }
+    if let Some(store) = state.profile_store.get() {
+        if !bundle.stat_profiles.is_empty() {
+            store.save(&bundle.stat_profiles).map_err(IpcError::from)?;
+        }
+    }
+    if let Some(store) = state.theme_store.get() {
+        store.save(&bundle.custom_themes).map_err(IpcError::from)?;
+    }
+
+    if let Ok(mut g) = state.settings.lock() {
+        *g = bundle.settings.clone();
+    }
+    if let Ok(mut g) = state.layouts.lock() {
+        *g = bundle.layouts.clone();
+    }
+    if let Ok(mut g) = state.hotkeys.lock() {
+        *g = bundle.settings.hotkeys.clone();
+    }
+    if !bundle.stat_profiles.is_empty() {
+        if let Ok(mut g) = state.stat_profiles.lock() {
+            *g = bundle.stat_profiles.clone();
+        }
+    }
+    if let Ok(mut g) = state.custom_themes.lock() {
+        *g = bundle.custom_themes.clone();
+    }
+
+    let overlay_hwnd = state.overlay_hwnd.lock().ok().and_then(|g| *g);
+    let game = state.tracker.find_game_window();
+    let foreground = state.tracker.foreground_hwnd();
+    let next_state = compute_window_state(
+        game.as_ref(),
+        foreground,
+        overlay_hwnd,
+        bundle.settings.demo_mode,
+    );
+    if let Ok(mut g) = state.window_state.lock() {
+        *g = next_state.clone();
+    }
+    if let Some(window) = app.get_webview_window("overlay") {
+        apply_window_visibility(&window, next_state.overlay_visible);
+    }
+
+    hotkeys::unregister_all(&app);
+    if let Ok(mut g) = state.hotkeys_registered.lock() {
+        *g = false;
+    }
+    sync_hotkeys(&app, &state, next_state.overlay_visible);
+    let _ = app.emit(WINDOW_STATE_EVENT, &next_state);
+    Ok(bundle)
+}
+
 fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
     let cursor = state.tracker.cursor_position()?;
     let origin = window.outer_position().ok()?;
@@ -736,6 +862,77 @@ fn spawn_hit_test_loop(app: AppHandle, window: WebviewWindow) {
     });
 }
 
+fn build_tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let open_settings =
+        MenuItem::with_id(app, "open_settings", "Open Settings", true, None::<&str>)?;
+    let edit_layout = MenuItem::with_id(app, "edit_layout", "Edit Layout", true, None::<&str>)?;
+    let toggle_demo =
+        MenuItem::with_id(app, "toggle_demo", "Toggle Demo Mode", true, None::<&str>)?;
+    let reset_click = MenuItem::with_id(
+        app,
+        "reset_click_through",
+        "Reset Click-Through",
+        true,
+        None::<&str>,
+    )?;
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+
+    Menu::with_items(
+        app,
+        &[
+            &open_settings,
+            &edit_layout,
+            &toggle_demo,
+            &reset_click,
+            &quit,
+        ],
+    )
+}
+
+fn handle_tray_menu_event(app: &AppHandle, id: &str) {
+    match id {
+        "open_settings" => {
+            if let Some(window) = app.get_webview_window("overlay") {
+                let _ = window.show();
+                let _ = window.set_ignore_cursor_events(false);
+                let _ = window.set_focus();
+            }
+            let _ = app.emit(OPEN_SETTINGS_EVENT, ());
+        }
+        "edit_layout" => {
+            if let Some(window) = app.get_webview_window("overlay") {
+                let _ = window.show();
+                let _ = window.set_ignore_cursor_events(false);
+            }
+            let _ = app.emit(
+                HOTKEY_TRIGGERED_EVENT,
+                HotkeyEventPayload {
+                    action: HotkeyAction::EditLayout,
+                    item: None,
+                    error: None,
+                },
+            );
+        }
+        "toggle_demo" => {
+            let runtime = app.state::<OverlayRuntimeState>();
+            let next = runtime
+                .settings
+                .lock()
+                .map(|s| !s.demo_mode)
+                .unwrap_or(true);
+            let _ = set_demo_mode(next, app.clone(), runtime);
+        }
+        "reset_click_through" => {
+            let runtime = app.state::<OverlayRuntimeState>();
+            set_overlay_interactive(false, Some(true), app.clone(), runtime);
+        }
+        "quit" => {
+            app.exit(0);
+        }
+        _ => {}
+    }
+}
+
 pub fn run() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     let _ = tracing_subscriber::fmt().with_env_filter(filter).try_init();
@@ -773,6 +970,8 @@ pub fn run() {
             let loaded_snapshots = snapshot_store.load();
             let profile_store = ProfileStore::new(config_dir.clone());
             let loaded_profiles = profile_store.load();
+            let theme_store = ThemeStore::new(config_dir.clone());
+            let loaded_themes = theme_store.load();
             let store = ConfigStore::new(config_dir);
             let loaded_settings = store.load_settings();
             let loaded_layouts = store.load_layouts();
@@ -804,6 +1003,25 @@ pub fn run() {
                     *guard = loaded_profiles;
                 }
                 let _ = runtime.profile_store.set(profile_store);
+                if let Ok(mut guard) = runtime.custom_themes.lock() {
+                    *guard = loaded_themes;
+                }
+                let _ = runtime.theme_store.set(theme_store);
+            }
+
+            if let Ok(menu) = build_tray_menu(app.handle()) {
+                let mut builder = TrayIconBuilder::new()
+                    .tooltip("poe2-overlay")
+                    .menu(&menu)
+                    .on_menu_event(|app_handle, event| {
+                        handle_tray_menu_event(app_handle, event.id().as_ref());
+                    });
+                if let Some(icon) = app.default_window_icon() {
+                    builder = builder.icon(icon.clone());
+                }
+                if let Err(err) = builder.build(app) {
+                    tracing::warn!("failed to create system tray icon: {err}");
+                }
             }
 
             if let Some(window) = app.get_webview_window("overlay") {
@@ -860,7 +1078,11 @@ pub fn run() {
             compare_item_to_slot,
             list_stat_profiles,
             save_stat_profile,
-            import_stat_profile
+            import_stat_profile,
+            list_themes,
+            import_theme_json,
+            export_config_bundle,
+            import_config_bundle
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");
