@@ -22,6 +22,7 @@ use market_client::aggregator::{
     demo_fallback_currency_rates, offline_fallback_leagues, HttpMarketProvider,
 };
 use market_client::cache::MarketCache;
+use market_client::trade2::{Trade2Client, TradeError};
 use market_client::{CurrencyRate, LeagueInfo, MarketService};
 use overlay_shell::hit_test::{physical_to_logical, HitRect};
 use overlay_shell::hotkeys::{self, HotkeyAction, HotkeyEventPayload, HOTKEY_TRIGGERED_EVENT};
@@ -32,10 +33,16 @@ use overlay_shell::window_tracker::{
     compute_window_state, create_platform_tracker, OverlayWindowState, PhysicalRect,
 };
 use overlay_shell::{HealthStatus, OverlayRuntimeState};
+use price_check::filters::{build_default_filters, build_trade_query_payload};
+use price_check::instant::{demo_fallback_unique_rates, lookup_instant_price_from_rates};
+use price_check::stats::summarize_listings;
+use price_check::{PriceCheckResult, PriceFilterSelection};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewWindow};
+use tauri_plugin_opener::OpenerExt;
 use tracing_subscriber::EnvFilter;
 
 pub const WINDOW_STATE_EVENT: &str = "overlay://window-state";
+pub const RATE_LIMIT_EVENT: &str = "overlay://rate-limit";
 
 #[tauri::command]
 fn health_check() -> HealthStatus {
@@ -321,6 +328,175 @@ fn get_currency_tooltips() -> HashMap<String, CurrencyTooltip> {
     load_currency_tooltips()
 }
 
+#[tauri::command]
+async fn lookup_instant_price(
+    league: String,
+    item: ParsedItem,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Option<PriceCheckResult>, IpcError> {
+    let (currency_ttl, unique_ttl, demo_mode) = state
+        .settings
+        .lock()
+        .map(|s| {
+            (
+                s.cache_ttl_seconds.currency,
+                s.cache_ttl_seconds.uniques,
+                s.demo_mode,
+            )
+        })
+        .unwrap_or((300, 600, true));
+
+    let market = state.market.get().cloned();
+    let currency_rates = match market {
+        Some(ref m) => m
+            .get_currency_rates(&league, currency_ttl, false)
+            .await
+            .unwrap_or_else(|_| {
+                if demo_mode {
+                    demo_fallback_currency_rates()
+                } else {
+                    Vec::new()
+                }
+            }),
+        None if demo_mode => demo_fallback_currency_rates(),
+        None => Vec::new(),
+    };
+
+    let unique_rates = match market {
+        Some(ref m) => m
+            .get_unique_rates(&league, unique_ttl, false)
+            .await
+            .unwrap_or_else(|_| {
+                if demo_mode {
+                    demo_fallback_unique_rates()
+                } else {
+                    Vec::new()
+                }
+            }),
+        None if demo_mode => demo_fallback_unique_rates(),
+        None => Vec::new(),
+    };
+
+    let unique_rates = if unique_rates.is_empty() && demo_mode {
+        demo_fallback_unique_rates()
+    } else {
+        unique_rates
+    };
+
+    Ok(lookup_instant_price_from_rates(
+        &league,
+        &item,
+        &currency_rates,
+        &unique_rates,
+    ))
+}
+
+#[tauri::command]
+async fn build_price_filters(
+    item: ParsedItem,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<PriceFilterSelection>, IpcError> {
+    let stat_map = match state.trade2.get().cloned() {
+        Some(client) => client.get_stat_map().await,
+        None => HashMap::new(),
+    };
+    Ok(build_default_filters(&item, &stat_map))
+}
+
+#[tauri::command]
+async fn search_trade_item(
+    league: String,
+    item: ParsedItem,
+    filters: Vec<PriceFilterSelection>,
+    app: AppHandle,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<PriceCheckResult, IpcError> {
+    let Some(trade2) = state.trade2.get().cloned() else {
+        return Err(IpcError::from(AppError::Internal(
+            "trade2 client not initialized".to_string(),
+        )));
+    };
+
+    let query_payload = build_trade_query_payload(&item, &filters);
+    let output = match trade2.search_and_fetch(&league, &query_payload).await {
+        Ok(out) => out,
+        Err(TradeError::RateLimited(evt)) => {
+            let _ = app.emit(RATE_LIMIT_EVENT, &evt);
+            return Err(IpcError::from(AppError::RateLimited {
+                bucket: evt.bucket,
+                retry_after_ms: evt.retry_after_ms,
+                remaining: evt.remaining,
+            }));
+        }
+        Err(err) => {
+            return Err(IpcError::from(AppError::Network(err.to_string())));
+        }
+    };
+
+    let (currency_ttl, demo_mode) = state
+        .settings
+        .lock()
+        .map(|s| (s.cache_ttl_seconds.currency, s.demo_mode))
+        .unwrap_or((300, true));
+
+    let rates = match state.market.get().cloned() {
+        Some(m) => m
+            .get_currency_rates(&league, currency_ttl, false)
+            .await
+            .unwrap_or_else(|_| {
+                if demo_mode {
+                    demo_fallback_currency_rates()
+                } else {
+                    Vec::new()
+                }
+            }),
+        None if demo_mode => demo_fallback_currency_rates(),
+        None => Vec::new(),
+    };
+
+    let (listings, median_price, min_price, p25_exalted, p75_exalted, histogram) =
+        summarize_listings(output.listings, &rates);
+
+    let fetched_at = market_client::aggregator::format_unix_iso8601(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0),
+    );
+
+    Ok(PriceCheckResult {
+        source: "trade2-live".to_string(),
+        league: Some(league),
+        query_id: Some(output.query_id),
+        trade_url: Some(output.trade_url),
+        total_listings: output.total_listings,
+        median_price,
+        min_price,
+        p25_exalted,
+        p75_exalted,
+        listings,
+        histogram,
+        sparkline_7d: Vec::new(),
+        change_7d_pct: None,
+        liquidity: None,
+        fetched_at,
+        is_stale: false,
+        rate_limit_note: output.rate_limit_note,
+    })
+}
+
+#[tauri::command]
+fn open_external_url(url: String, app: AppHandle) -> Result<(), IpcError> {
+    if !url.starts_with("https://www.pathofexile.com/trade2/") {
+        return Err(IpcError::from(AppError::Config(
+            "only official Path of Exile 2 trade URLs may be opened".to_string(),
+        )));
+    }
+    app.opener()
+        .open_url(&url, None::<&str>)
+        .map_err(|err| IpcError::from(AppError::Internal(err.to_string())))
+}
+
 fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
     let cursor = state.tracker.cursor_position()?;
     let origin = window.outer_position().ok()?;
@@ -460,6 +636,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
         .manage(runtime_state)
         .setup(|app| {
             let config_dir = app
@@ -478,9 +655,10 @@ pub fn run() {
                 }
             };
             let market_service = Arc::new(MarketService::new(
-                market_cache,
+                market_cache.clone(),
                 Arc::new(HttpMarketProvider::new()),
             ));
+            let trade2_client = Arc::new(Trade2Client::new(market_cache));
             let store = ConfigStore::new(config_dir);
             let loaded_settings = store.load_settings();
             let loaded_layouts = store.load_layouts();
@@ -503,6 +681,7 @@ pub fn run() {
                     guard.demo_mode = loaded_settings.demo_mode;
                 };
                 let _ = runtime.market.set(market_service);
+                let _ = runtime.trade2.set(trade2_client);
             }
 
             if let Some(window) = app.get_webview_window("overlay") {
@@ -548,7 +727,11 @@ pub fn run() {
             get_leagues,
             get_currency_rates,
             convert_currency,
-            get_currency_tooltips
+            get_currency_tooltips,
+            lookup_instant_price,
+            build_price_filters,
+            search_trade_item,
+            open_external_url
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");

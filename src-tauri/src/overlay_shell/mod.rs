@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use storage::{default_layouts, AppSettings, ConfigStore, WidgetLayout};
 use window_tracker::{OverlayWindowState, WindowTracker};
 
+use crate::market_client::trade2::Trade2Client;
 use crate::market_client::MarketService;
 
 pub const MODULE_IDS: [&str; 6] = [
@@ -47,6 +48,7 @@ pub struct OverlayRuntimeState {
     pub layouts: Mutex<Vec<WidgetLayout>>,
     pub tracker: Arc<dyn WindowTracker>,
     pub market: OnceLock<Arc<MarketService>>,
+    pub trade2: OnceLock<Arc<Trade2Client>>,
 }
 
 impl OverlayRuntimeState {
@@ -64,6 +66,7 @@ impl OverlayRuntimeState {
             layouts: Mutex::new(default_layouts()),
             tracker,
             market: OnceLock::new(),
+            trade2: OnceLock::new(),
         }
     }
 }
