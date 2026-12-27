@@ -7,6 +7,10 @@ pub enum AppError {
     Config(String),
     #[error("parse error: {0}")]
     Parse(String),
+    #[error("network error: {0}")]
+    Network(String),
+    #[error("cache error: {0}")]
+    Cache(String),
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -23,6 +27,8 @@ impl From<AppError> for IpcError {
         let code = match &err {
             AppError::Config(_) => "CONFIG_ERROR",
             AppError::Parse(_) => "PARSE_ERROR",
+            AppError::Network(_) => "NETWORK_ERROR",
+            AppError::Cache(_) => "CACHE_ERROR",
             AppError::Internal(_) => "INTERNAL_ERROR",
         };
         Self {
