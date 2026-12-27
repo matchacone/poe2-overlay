@@ -158,14 +158,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Build the clipboard capture pipeline that saves existing clipboard content, sends `Ctrl+Alt+C` (with one `Ctrl+C` fallback) when triggered by a hotkey, polls briefly for updated PoE 2 item text, and always restores the previous clipboard. Add Demo Mode fixture loading (`list_demo_fixtures`) so developers can inject items with one click.
 
 **Acceptance criteria:**
-- [ ] Existing clipboard text is restored intact after both successful capture and non-item timeout.
-- [ ] Missing `Item Class:` header triggers a non-intrusive toast rather than an error crash.
-- [ ] Demo Mode toolbar can inject any checked-in `fixtures/items/*.txt` item into the exact same hotkey pipeline.
+- [x] Existing clipboard text is restored intact after both successful capture and non-item timeout.
+- [x] Missing `Item Class:` header triggers a non-intrusive toast rather than an error crash.
+- [x] Demo Mode toolbar can inject any checked-in `fixtures/items/*.txt` item into the exact same hotkey pipeline.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser::clipboard`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Copy `"hello world"`, press Price Check over empty space (and over a sample fixture), confirm clipboard still holds `"hello world"`.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser::clipboard`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Copy `"hello world"`, press Price Check over empty space (and over a sample fixture), confirm clipboard still holds `"hello world"`.
 
 **Dependencies:** Task 4
 
@@ -183,14 +183,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Add anonymized real PoE 2 clipboard fixtures under `fixtures/items/` (currency, normal, magic, rare, unique, gem, waystone) and implement section splitting plus header, rarity, stack, item level, quality, sockets, corruption, weapon DPS, and defense stat parsing.
 
 **Acceptance criteria:**
-- [ ] All header metadata fields populate accurately across every fixture in `fixtures/items/`.
-- [ ] Weapon physical/elemental/chaos/total DPS and defense totals (Armour, Evasion, ES, Block, Spirit) compute accurately.
-- [ ] Non-item text cleanly returns `ParseError::NotAnItem`.
+- [x] All header metadata fields populate accurately across every fixture in `fixtures/items/`.
+- [x] Weapon physical/elemental/chaos/total DPS and defense totals (Armour, Evasion, ES, Block, Spirit) compute accurately.
+- [x] Non-item text cleanly returns `ParseError::NotAnItem`.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser::header`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Inspect parsed JSON output in Demo Mode for each fixture.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser::header`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Inspect parsed JSON output in Demo Mode for each fixture.
 
 **Dependencies:** Task 6
 
@@ -209,14 +209,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Extend the item parser to handle implicit, explicit, enchant, rune, desecrated, and corrupted mods; normalize numeric templates (e.g., `+# to maximum Life`); extract tier and prefix/suffix flags from `Ctrl+Alt+C` headers; and compute `AffixSlotSummary` (marking `is_estimated: true` when captured via plain `Ctrl+C`).
 
 **Acceptance criteria:**
-- [ ] Mod normalization accurately extracts numeric values and reusable template strings.
-- [ ] Advanced `Ctrl+Alt+C` fixture yields exact `prefixes_used`, `suffixes_used`, and mod `tier` numbers.
-- [ ] Plain `Ctrl+C` fallback still extracts mods and sets `affix_summary.is_estimated = true`.
+- [x] Mod normalization accurately extracts numeric values and reusable template strings.
+- [x] Advanced `Ctrl+Alt+C` fixture yields exact `prefixes_used`, `suffixes_used`, and mod `tier` numbers.
+- [x] Plain `Ctrl+C` fallback still extracts mods and sets `affix_summary.is_estimated = true`.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Inject both advanced and plain rare fixtures in Demo Mode and inspect parsed mods.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml item_parser`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Inject both advanced and plain rare fixtures in Demo Mode and inspect parsed mods.
 
 **Dependencies:** Task 7
 
@@ -231,9 +231,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 3: Item Parser (After Tasks 6–8)
-- [ ] 100% pass rate on all `fixtures/items/*.txt` regression tests.
-- [ ] Clipboard save/restore verified on Windows.
-- [ ] Review parsed schema output with user before building market & compare UIs.
+- [x] 100% pass rate on all `fixtures/items/*.txt` regression tests.
+- [x] Clipboard save/restore verified on Windows.
+- [x] Review parsed schema output with user before building market & compare UIs.
 
 ---
 
