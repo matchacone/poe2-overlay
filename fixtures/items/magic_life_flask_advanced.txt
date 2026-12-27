@@ -1,0 +1,18 @@
+Item Class: Life Flasks
+Rarity: Magic
+Bubbling Transcendent Life Flask of the Copious
+--------
+Recovers 840 Life over 4 Seconds
+Consumes 10 of 100 (augmented) Charges on use
+Currently has 100 Charges
+--------
+Requires: Level 50
+--------
+Item Level: 53
+--------
+{ Prefix Modifier "Bubbling" (Tier: 1) }
+28(28-30)% of Recovery applied Instantly
+{ Suffix Modifier "of the Copious" (Tier: 5) }
+34(31-38)% increased maximum Charges
+--------
+Right click to drink. Can only hold charges while in belt. Refill at Wells or by killing monsters.

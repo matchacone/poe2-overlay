@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Unique
+Ghostwrithe
+Tattered Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 198 (augmented)
+--------
+Requirements:
+Level: 16
+Int: 34
+--------
+Sockets: S S
+--------
+Item Level: 78
+--------
++12% to Lightning Resistance (rune)
++12% to Lightning Resistance (rune)
+--------
++100 to maximum Energy Shield
++35% to Chaos Resistance
+50% of Maximum Life converted to Energy Shield
+--------
+Only those who embrace the shroud survive the long night.

@@ -5,6 +5,8 @@ use thiserror::Error;
 pub enum AppError {
     #[error("configuration error: {0}")]
     Config(String),
+    #[error("parse error: {0}")]
+    Parse(String),
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -20,6 +22,7 @@ impl From<AppError> for IpcError {
     fn from(err: AppError) -> Self {
         let code = match &err {
             AppError::Config(_) => "CONFIG_ERROR",
+            AppError::Parse(_) => "PARSE_ERROR",
             AppError::Internal(_) => "INTERNAL_ERROR",
         };
         Self {

@@ -1,0 +1,23 @@
+Item Class: Rings
+Rarity: Rare
+Gale Coil
+Ruby Ring
+--------
+Requirements:
+Level: 62
+--------
+Item Level: 82
+--------
+{ Implicit Modifier — Elemental, Fire, Resistance }
++26(20-30)% to Fire Resistance (implicit)
+--------
+{ Prefix Modifier "Athlete's" (Tier: 1) — Life }
++92(80-99) to maximum Life
+{ Prefix Modifier "Sapphire" (Tier: 2) — Mana }
++64(55-69) to maximum Mana
+{ Suffix Modifier "of the Phoenix" (Tier: 2) — Elemental, Fire, Resistance }
++34(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Walrus" (Tier: 3) — Elemental, Cold, Resistance }
++27(26-30)% to Cold Resistance
+{ Desecrated Suffix Modifier "of the Abyss" (Tier: 1) — Chaos, Resistance }
++23(20-27)% to Chaos Resistance (desecrated)

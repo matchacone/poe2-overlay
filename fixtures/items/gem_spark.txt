@@ -1,0 +1,20 @@
+Item Class: Skill Gems
+Rarity: Gem
+Spark
+--------
+Spell, Projectile, Lightning, Duration
+Level: 19
+Cost: 48 Mana
+Cast Time: 0.70 sec
+Critical Hit Chance: 9.00%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 82
+Int: 148
+--------
+Sockets: S S S
+--------
+Fires a barrage of erratic lightning projectiles that travel along the ground.
+--------
+Place into a Skill Socket to gain this skill.

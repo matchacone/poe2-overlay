@@ -1,0 +1,14 @@
+Item Class: Body Armours
+Rarity: Normal
+Expert Hexer's Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 312 (augmented)
+--------
+Requirements:
+Level: 72
+Int: 148
+--------
+Sockets: S S
+--------
+Item Level: 81

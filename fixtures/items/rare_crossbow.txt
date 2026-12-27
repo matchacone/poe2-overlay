@@ -1,0 +1,33 @@
+Item Class: Crossbows
+Rarity: Rare
+Blight Volley
+Dyad Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 86-152 (augmented)
+Elemental Damage: 24-48 (augmented), 18-62 (augmented)
+Chaos Damage: 12-26 (augmented)
+Critical Hit Chance: 6.20% (augmented)
+Attacks per Second: 1.65 (augmented)
+Reload Time: 0.90
+--------
+Requirements:
+Level: 65
+Str: 78
+Dex: 78
+--------
+Sockets: S S
+--------
+Item Level: 82
+--------
+20% increased Physical Damage (rune)
+20% increased Physical Damage (rune)
+--------
+Loads an additional bolt (implicit)
+--------
++118% increased Physical Damage
+Adds 24 to 48 Fire Damage
+Adds 18 to 62 Lightning Damage
++19% increased Attack Speed
++24% to Critical Damage Bonus
++18 to Strength

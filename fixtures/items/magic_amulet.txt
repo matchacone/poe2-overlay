@@ -1,0 +1,13 @@
+Item Class: Amulets
+Rarity: Magic
+Solar Amulet of the Fox
+--------
+Requirements:
+Level: 54
+--------
+Item Level: 74
+--------
++15 to Spirit (implicit)
+--------
++62 to maximum Life
++28% to Cold Resistance
