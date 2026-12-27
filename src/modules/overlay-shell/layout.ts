@@ -18,6 +18,17 @@ export const DEFAULT_WIDGET_LAYOUTS: readonly WidgetLayout[] = [
     opacity: 1,
     scale: 1,
   },
+  {
+    id: 'currency-ticker',
+    enabled: true,
+    pinned: true,
+    x: 980,
+    y: 16,
+    width: 280,
+    height: null,
+    opacity: 0.95,
+    scale: 1,
+  },
 ];
 
 function round1(value: number): number {

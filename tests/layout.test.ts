@@ -66,6 +66,17 @@ describe('layout helpers and WidgetFrame dragging', () => {
         opacity: 0.9,
         scale: 1.05,
       },
+      {
+        id: 'currency-ticker',
+        enabled: true,
+        pinned: true,
+        x: 980,
+        y: 16,
+        width: 280,
+        height: null,
+        opacity: 0.95,
+        scale: 1,
+      },
     ];
     const json = serializeLayouts(custom);
     expect(parseLayoutsJson(json)).toEqual(custom);
@@ -74,6 +85,7 @@ describe('layout helpers and WidgetFrame dragging', () => {
 
     const merged = mergeWithDefaultLayouts([]);
     expect(merged.some((w) => w.id === 'toolbar')).toBe(true);
+    expect(merged.some((w) => w.id === 'currency-ticker')).toBe(true);
   });
 
   it('drags WidgetFrame via pointer events and updates store coordinates', () => {

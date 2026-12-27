@@ -143,6 +143,49 @@ export interface HotkeyEventPayload {
   error?: string | null;
 }
 
+export interface LeagueInfo {
+  id: string;
+  text: string;
+  realm: string;
+  isStale: boolean;
+}
+
+export interface CurrencyRate {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  category: string;
+  exaltedValue: number;
+  divineValue: number;
+  change7dPct: number;
+  sparkline7d: number[];
+  liquidity: number | null;
+  updatedAt: string;
+  source: string;
+  isStale: boolean;
+}
+
+export interface CurrencyTooltip {
+  id: string;
+  name: string;
+  shortSummary: string;
+  craftingTip: string;
+  tier: 'high' | 'mid' | 'basic';
+}
+
+export interface ConversionResult {
+  fromId: string;
+  toId: string;
+  amount: number;
+  convertedAmount: number;
+  unitRate: number;
+  inverseRate: number;
+  exaltedValue: number;
+  divineValue: number;
+  isStale: boolean;
+  updatedAt: string;
+}
+
 export interface HotkeyBindings {
   priceCheck: string;
   currencyExchange: string;

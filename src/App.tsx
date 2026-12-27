@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
+  getCurrencyRates,
+  getCurrencyTooltips,
   getLayouts,
   getSettings,
   getWindowState,
@@ -12,10 +14,12 @@ import {
   onWindowState,
 } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
+import { CurrencyTickerWidget } from '@/modules/currency-exchange';
 import {
   DemoPreviewStage,
   DemoToolbar,
   EditLayoutOverlay,
+  LeaguePromptModal,
   WidgetFrame,
   applyThemePack,
   getThemeById,
@@ -52,6 +56,8 @@ export function App() {
   const setSimulatedState = useOverlayStore((s) => s.setSimulatedState);
   const setDemoFixtures = useOverlayStore((s) => s.setDemoFixtures);
   const setLastParsedItem = useOverlayStore((s) => s.setLastParsedItem);
+  const setCurrencyRates = useOverlayStore((s) => s.setCurrencyRates);
+  const setCurrencyTooltips = useOverlayStore((s) => s.setCurrencyTooltips);
   const toast = useOverlayStore((s) => s.toast);
   const setToast = useOverlayStore((s) => s.setToast);
   const inTauri = isTauriRuntime();
@@ -104,10 +110,30 @@ export function App() {
           setSettings(loaded);
           setDemoMode(loaded.demoMode);
           setActiveThemeId(loaded.activeThemeId);
+          const initialLeague = loaded.league ?? 'Standard';
+          void getCurrencyRates(initialLeague, false)
+            .then((rates) => {
+              if (!cancelled && rates.length > 0) {
+                setCurrencyRates(rates);
+              }
+            })
+            .catch(() => {
+              // Non-blocking preload; converter retries on demand.
+            });
         }
       })
       .catch((err: unknown) => {
         console.error('get_settings failed:', err);
+      });
+
+    void getCurrencyTooltips()
+      .then((tooltips) => {
+        if (!cancelled && Object.keys(tooltips).length > 0) {
+          setCurrencyTooltips(tooltips);
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('get_currency_tooltips failed:', err);
       });
 
     void getLayouts()
@@ -175,6 +201,8 @@ export function App() {
   }, [
     inTauri,
     setActiveThemeId,
+    setCurrencyRates,
+    setCurrencyTooltips,
     setDemoFixtures,
     setDemoMode,
     setHealth,
@@ -215,8 +243,11 @@ export function App() {
         )}
       </WidgetFrame>
 
+      <CurrencyTickerWidget />
+
       <DemoPreviewStage />
       <EditLayoutOverlay />
+      <LeaguePromptModal />
 
       {toast ? (
         <div

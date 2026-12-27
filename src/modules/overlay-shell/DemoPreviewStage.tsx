@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowRightLeft, Scale, Tag } from 'lucide-react';
+import { Scale, Tag } from 'lucide-react';
 import { setOverlayInteractive } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
+import { CurrencyConverterPopup } from '@/modules/currency-exchange';
 import type { ItemMod, ParsedItem } from '@/types/contracts';
 
 function formatModBadge(mod: ItemMod): string {
@@ -284,39 +285,7 @@ export function DemoPreviewStage() {
         )
       ) : null}
 
-      {simulatedState === 'currency-exchange' ? (
-        <section
-          className="poe-panel poe-panel-elevated pointer-events-auto w-full max-w-sm p-4 text-xs"
-          data-testid="demo-preview-currency-exchange"
-          data-hit-rect="preview-currency-exchange"
-        >
-          <header className="mb-3 flex items-center justify-between border-b border-[var(--poe-border)] pb-2">
-            <div className="flex items-center gap-2">
-              <ArrowRightLeft className="h-3.5 w-3.5 text-[var(--poe-accent)]" />
-              <h2 className="poe-heading text-sm font-semibold text-[var(--poe-accent-bright)]">
-                Currency Exchange
-              </h2>
-            </div>
-            <span className="rounded border border-[var(--poe-border)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--poe-text-muted)]">
-              Preview
-            </span>
-          </header>
-          <div className="poe-tabular flex items-center justify-between rounded bg-[var(--poe-surface-subtle)] px-3 py-2.5">
-            <span className="text-sm font-medium text-[var(--poe-text)]">1 Divine Orb</span>
-            <span className="text-[var(--poe-text-muted)]">=</span>
-            <span className="text-sm font-semibold text-[var(--poe-accent-bright)]">
-              142.5 Exalted
-            </span>
-          </div>
-          <div className="poe-tabular mt-3 flex items-center justify-between text-[var(--poe-text-muted)]">
-            <span>7d Trend</span>
-            <span style={{ color: 'var(--poe-good)' }}>+3.2%</span>
-          </div>
-          <p className="mt-3 text-[10px] text-[var(--poe-text-muted)]">
-            Press Esc to return focus to PoE 2.
-          </p>
-        </section>
-      ) : null}
+      {simulatedState === 'currency-exchange' ? <CurrencyConverterPopup /> : null}
 
       {simulatedState === 'gear-compare' ? (
         lastParsedItem ? (

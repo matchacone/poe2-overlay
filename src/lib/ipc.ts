@@ -2,11 +2,15 @@ import { invoke, type InvokeArgs } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
   AppSettings,
+  ConversionResult,
+  CurrencyRate,
+  CurrencyTooltip,
   DemoFixture,
   HealthStatus,
   HitRect,
   HotkeyAction,
   HotkeyEventPayload,
+  LeagueInfo,
   OverlayWindowState,
   ParsedItem,
   ToastPayload,
@@ -131,4 +135,43 @@ export async function onToast(handler: (payload: ToastPayload) => void): Promise
   return listen<ToastPayload>('overlay://toast', (event) => {
     handler(event.payload);
   });
+}
+
+export async function getLeagues(forceRefresh = false): Promise<LeagueInfo[]> {
+  if (!isTauriRuntime()) {
+    return [
+      { id: 'Standard', text: 'Standard', realm: 'poe2', isStale: true },
+      { id: 'Hardcore', text: 'Hardcore', realm: 'poe2', isStale: true },
+    ];
+  }
+  return invokeCommand<LeagueInfo[]>('get_leagues', { forceRefresh });
+}
+
+export async function getCurrencyRates(
+  league: string,
+  forceRefresh = false,
+): Promise<CurrencyRate[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<CurrencyRate[]>('get_currency_rates', { league, forceRefresh });
+}
+
+export async function convertCurrency(
+  league: string,
+  from: string,
+  to: string,
+  amount: number,
+): Promise<ConversionResult | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<ConversionResult>('convert_currency', { league, from, to, amount });
+}
+
+export async function getCurrencyTooltips(): Promise<Record<string, CurrencyTooltip>> {
+  if (!isTauriRuntime()) {
+    return {};
+  }
+  return invokeCommand<Record<string, CurrencyTooltip>>('get_currency_tooltips');
 }

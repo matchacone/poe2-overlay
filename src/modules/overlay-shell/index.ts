@@ -3,6 +3,7 @@ export const OVERLAY_SHELL_MODULE_ID = 'overlay-shell' as const;
 export { DemoPreviewStage } from './DemoPreviewStage';
 export { DemoToolbar } from './DemoToolbar';
 export { EditLayoutOverlay } from './EditLayoutOverlay';
+export { LeaguePromptModal } from './LeaguePromptModal';
 export { WidgetFrame } from './WidgetFrame';
 export {
   DEFAULT_WIDGET_LAYOUTS,

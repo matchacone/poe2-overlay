@@ -3,9 +3,12 @@ import { cloneDefaultLayouts } from '@/modules/overlay-shell/layout';
 import { DEFAULT_THEME_ID } from '@/modules/overlay-shell/themes';
 import type {
   AppSettings,
+  CurrencyRate,
+  CurrencyTooltip,
   DemoBackdropMode,
   DemoFixture,
   HealthStatus,
+  LeagueInfo,
   OverlayPreviewState,
   OverlayWindowState,
   ParsedItem,
@@ -25,6 +28,11 @@ interface OverlayState {
   demoFixtures: DemoFixture[];
   lastParsedItem: ParsedItem | null;
   toast: ToastPayload | null;
+  leagues: LeagueInfo[];
+  currencyRates: CurrencyRate[];
+  currencyTooltips: Record<string, CurrencyTooltip>;
+  converterPair: [string, string];
+  leaguePromptDismissed: boolean;
   setHealth: (health: HealthStatus | null) => void;
   setWindowState: (windowState: OverlayWindowState | null) => void;
   setSettings: (settings: AppSettings | null) => void;
@@ -38,6 +46,11 @@ interface OverlayState {
   setDemoFixtures: (fixtures: DemoFixture[]) => void;
   setLastParsedItem: (item: ParsedItem | null) => void;
   setToast: (toast: ToastPayload | null) => void;
+  setLeagues: (leagues: LeagueInfo[]) => void;
+  setCurrencyRates: (rates: CurrencyRate[]) => void;
+  setCurrencyTooltips: (tooltips: Record<string, CurrencyTooltip>) => void;
+  setConverterPair: (pair: [string, string]) => void;
+  setLeaguePromptDismissed: (dismissed: boolean) => void;
 }
 
 export const useOverlayStore = create<OverlayState>((set, get) => ({
@@ -52,6 +65,11 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   demoFixtures: [],
   lastParsedItem: null,
   toast: null,
+  leagues: [],
+  currencyRates: [],
+  currencyTooltips: {},
+  converterPair: ['divine', 'exalted'],
+  leaguePromptDismissed: false,
   setHealth: (health) => set({ health }),
   setWindowState: (windowState) => set({ windowState }),
   setSettings: (settings) => set({ settings }),
@@ -75,4 +93,9 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   setDemoFixtures: (demoFixtures) => set({ demoFixtures }),
   setLastParsedItem: (lastParsedItem) => set({ lastParsedItem }),
   setToast: (toast) => set({ toast }),
+  setLeagues: (leagues) => set({ leagues }),
+  setCurrencyRates: (currencyRates) => set({ currencyRates }),
+  setCurrencyTooltips: (currencyTooltips) => set({ currencyTooltips }),
+  setConverterPair: (converterPair) => set({ converterPair }),
+  setLeaguePromptDismissed: (leaguePromptDismissed) => set({ leaguePromptDismissed }),
 }));
