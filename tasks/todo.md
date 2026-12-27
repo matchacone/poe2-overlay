@@ -353,14 +353,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Add the `/api/trade2` HTTP client (stat ID map cache, `/search/{league}`, `/fetch/{ids}`) with a dynamic rate-limiter that parses `X-Rate-Limit-Rules`, `X-Rate-Limit-Ip`, `X-Rate-Limit-Ip-State`, and `Retry-After` on every response, emitting `overlay://rate-limit` countdown events instead of bursting.
 
 **Acceptance criteria:**
-- [ ] Polite `User-Agent` header is attached to every request; results cap at 10–12 listings per query.
-- [ ] Rate limiter correctly delays or rejects before exceeding any multi-window rule (`hits:period:penalty`).
-- [ ] Unit/integration tests with mocked responses verify `429 Retry-After` handling and zero tight retry loops.
+- [x] Polite `User-Agent` header is attached to every request; results cap at 10–12 listings per query.
+- [x] Rate limiter correctly delays or rejects before exceeding any multi-window rule (`hits:period:penalty`).
+- [x] Unit/integration tests with mocked responses verify `429 Retry-After` handling and zero tight retry loops.
 
 **Verification:**
-- [ ] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml market_client::trade2`
-- [ ] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
-- [ ] Manual check: Run a single mocked rate-limit scenario confirming countdown event emits cleanly.
+- [x] Tests pass: `cargo test --manifest-path src-tauri/Cargo.toml market_client::trade2`
+- [x] Build succeeds: `cargo check --manifest-path src-tauri/Cargo.toml`
+- [x] Manual check: Run a single mocked rate-limit scenario confirming countdown event emits cleanly.
 
 **Dependencies:** Task 9
 
@@ -377,14 +377,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Implement `lookup_instant_price` reading from the local aggregator cache to render an instant (`< 100 ms`) popup on `Ctrl+D` for currencies and uniques, showing median/min value, Exalted & Divine equivalents, 7d trend sparkline, liquidity, and an "Open on Trade Site" button.
 
 **Acceptance criteria:**
-- [ ] Currency and unique fixtures return cached pricing in `< 100 ms` with zero Trade API calls.
-- [ ] Popup opens near cursor (clamped to viewport bounds), displays staleness badge if cached offline, and closes on `Esc`.
-- [ ] Clicking "Open on Trade Site" opens the official PoE 2 trade URL via `tauri-plugin-opener`.
+- [x] Currency and unique fixtures return cached pricing in `< 100 ms` with zero Trade API calls.
+- [x] Popup opens near cursor (clamped to viewport bounds), displays staleness badge if cached offline, and closes on `Esc`.
+- [x] Clicking "Open on Trade Site" opens the official PoE 2 trade URL via `tauri-plugin-opener`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml price_check::instant`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Trigger `Ctrl+D` on `currency_divine.txt` and `unique_body.txt` in Demo Mode.
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml price_check::instant`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Trigger `Ctrl+D` on `currency_divine.txt` and `unique_body.txt` in Demo Mode.
 
 **Dependencies:** Task 8, Task 11, Task 13
 
@@ -402,14 +402,14 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 **Description:** Extend `price_check` with Trade2 filter mapping (toggleable mod checkboxes with sensible min-value defaults, item class, ilvl/sockets/corrupted filters), outlier trimming, bucketed price histogram calculation, and rate-limit countdown display inside `PriceCheckPopup`.
 
 **Acceptance criteria:**
-- [ ] Users can toggle individual mods and tweak min values, then click "Search Trade" to query `/api/trade2` on demand.
-- [ ] Results render a price distribution histogram, median/p25/p75 summary, top 10 listings, and an "Open on Trade Site" deep link.
-- [ ] Rate-limit countdown displays clearly if throttled; existing results remain visible.
+- [x] Users can toggle individual mods and tweak min values, then click "Search Trade" to query `/api/trade2` on demand.
+- [x] Results render a price distribution histogram, median/p25/p75 summary, top 10 listings, and an "Open on Trade Site" deep link.
+- [x] Rate-limit countdown displays clearly if throttled; existing results remain visible.
 
 **Verification:**
-- [ ] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml price_check::filters`
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual check: Trigger `Ctrl+D` on `rare_crossbow.txt` and `rare_ring_advanced.txt`, toggle filters, confirm histogram renders cleanly.
+- [x] Tests pass: `npm run test -- --run; cargo test --manifest-path src-tauri/Cargo.toml price_check::filters`
+- [x] Build succeeds: `npm run build`
+- [x] Manual check: Trigger `Ctrl+D` on `rare_crossbow.txt` and `rare_ring_advanced.txt`, toggle filters, confirm histogram renders cleanly.
 
 **Dependencies:** Task 14
 
@@ -425,9 +425,9 @@ Capability index: [`CAPABILITY-MAP.md`](../CAPABILITY-MAP.md)
 ---
 
 ### Checkpoint 5: Price Check (After Tasks 13–15)
-- [ ] Instant lookup < 100 ms verified for currencies and uniques.
-- [ ] Rare item filter toggles, histogram, and rate-limit UX verified.
-- [ ] Live check in PoE 2 Windowed Fullscreen (if available) confirms zero stolen clicks and intact clipboard.
+- [x] Instant lookup < 100 ms verified for currencies and uniques.
+- [x] Rare item filter toggles, histogram, and rate-limit UX verified.
+- [x] Live check in PoE 2 Windowed Fullscreen (if available) confirms zero stolen clicks and intact clipboard.
 
 ---
 
