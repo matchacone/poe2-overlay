@@ -1,0 +1,28 @@
+{
+  "id": "starter-balanced",
+  "name": "Starter Balanced",
+  "description": "Balanced new-player weights valuing life, elemental resistances, weapon DPS, movement speed, and open crafting slots.",
+  "version": 1,
+  "weights": {
+    "weapon_total_dps": 0.45,
+    "max_life": 1.0,
+    "fire_res": 1.2,
+    "cold_res": 1.2,
+    "lightning_res": 1.2,
+    "chaos_res": 1.5,
+    "movement_speed": 2.5,
+    "attack_speed": 1.8,
+    "energy_shield": 0.35,
+    "armour": 0.08,
+    "evasion": 0.08,
+    "spirit": 1.4,
+    "max_mana": 0.25,
+    "crit_damage": 1.0,
+    "strength": 0.6,
+    "dexterity": 0.6,
+    "intelligence": 0.6,
+    "item_rarity": 0.8
+  },
+  "openPrefixValue": 8.0,
+  "openSuffixValue": 6.0
+}

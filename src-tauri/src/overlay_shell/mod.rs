@@ -14,6 +14,9 @@ use serde::{Deserialize, Serialize};
 use storage::{default_layouts, AppSettings, ConfigStore, WidgetLayout};
 use window_tracker::{OverlayWindowState, WindowTracker};
 
+use crate::gear_compare::profiles::{default_profile, ProfileStore};
+use crate::gear_compare::snapshots::SnapshotStore;
+use crate::gear_compare::{GearSlotSnapshot, StatWeightProfile};
 use crate::market_client::trade2::Trade2Client;
 use crate::market_client::MarketService;
 
@@ -49,6 +52,10 @@ pub struct OverlayRuntimeState {
     pub tracker: Arc<dyn WindowTracker>,
     pub market: OnceLock<Arc<MarketService>>,
     pub trade2: OnceLock<Arc<Trade2Client>>,
+    pub gear_snapshots: Mutex<Vec<GearSlotSnapshot>>,
+    pub snapshot_store: OnceLock<SnapshotStore>,
+    pub stat_profiles: Mutex<Vec<StatWeightProfile>>,
+    pub profile_store: OnceLock<ProfileStore>,
 }
 
 impl OverlayRuntimeState {
@@ -67,6 +74,10 @@ impl OverlayRuntimeState {
             tracker,
             market: OnceLock::new(),
             trade2: OnceLock::new(),
+            gear_snapshots: Mutex::new(Vec::new()),
+            snapshot_store: OnceLock::new(),
+            stat_profiles: Mutex::new(vec![default_profile()]),
+            profile_store: OnceLock::new(),
         }
     }
 }

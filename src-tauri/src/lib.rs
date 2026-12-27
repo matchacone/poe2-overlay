@@ -14,6 +14,10 @@ use currency_exchange::{
     convert_currency_with_rates, load_currency_tooltips, ConversionResult, CurrencyTooltip,
 };
 use error::{AppError, IpcError};
+use gear_compare::diff::compare_items;
+use gear_compare::profiles::{default_profile, parse_profile_json, upsert_profile, ProfileStore};
+use gear_compare::snapshots::{clear_snapshot, pin_snapshot, SnapshotStore};
+use gear_compare::{EquipmentSlot, GearDiffResult, GearSlotSnapshot, StatWeightProfile};
 use item_parser::fixtures::{
     find_demo_fixture, list_demo_fixtures as load_demo_fixtures, DemoFixture,
 };
@@ -497,6 +501,112 @@ fn open_external_url(url: String, app: AppHandle) -> Result<(), IpcError> {
         .map_err(|err| IpcError::from(AppError::Internal(err.to_string())))
 }
 
+#[tauri::command]
+fn get_slot_snapshots(state: State<'_, OverlayRuntimeState>) -> Vec<GearSlotSnapshot> {
+    state
+        .gear_snapshots
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+fn pin_slot_snapshot(
+    slot: EquipmentSlot,
+    item: ParsedItem,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<GearSlotSnapshot>, IpcError> {
+    let updated = {
+        let mut guard = state.gear_snapshots.lock().map_err(|_| {
+            IpcError::from(AppError::Internal("snapshot lock poisoned".to_string()))
+        })?;
+        pin_snapshot(&mut guard, slot, item);
+        guard.clone()
+    };
+    if let Some(store) = state.snapshot_store.get() {
+        store.save(&updated).map_err(IpcError::from)?;
+    }
+    Ok(updated)
+}
+
+#[tauri::command]
+fn clear_slot_snapshot(
+    slot: EquipmentSlot,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<GearSlotSnapshot>, IpcError> {
+    let updated = {
+        let mut guard = state.gear_snapshots.lock().map_err(|_| {
+            IpcError::from(AppError::Internal("snapshot lock poisoned".to_string()))
+        })?;
+        clear_snapshot(&mut guard, slot);
+        guard.clone()
+    };
+    if let Some(store) = state.snapshot_store.get() {
+        store.save(&updated).map_err(IpcError::from)?;
+    }
+    Ok(updated)
+}
+
+#[tauri::command]
+fn compare_item_to_slot(
+    slot: EquipmentSlot,
+    candidate: ParsedItem,
+    profile_id: String,
+    state: State<'_, OverlayRuntimeState>,
+) -> GearDiffResult {
+    let equipped = state
+        .gear_snapshots
+        .lock()
+        .ok()
+        .and_then(|list| list.iter().find(|s| s.slot == slot).map(|s| s.item.clone()));
+
+    let profile = state
+        .stat_profiles
+        .lock()
+        .ok()
+        .and_then(|list| list.iter().find(|p| p.id == profile_id).cloned())
+        .unwrap_or_else(default_profile);
+
+    compare_items(slot, equipped.as_ref(), &candidate, &profile)
+}
+
+#[tauri::command]
+fn list_stat_profiles(state: State<'_, OverlayRuntimeState>) -> Vec<StatWeightProfile> {
+    state
+        .stat_profiles
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| vec![default_profile()])
+}
+
+#[tauri::command]
+fn save_stat_profile(
+    profile: StatWeightProfile,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<StatWeightProfile>, IpcError> {
+    let updated = {
+        let mut guard = state
+            .stat_profiles
+            .lock()
+            .map_err(|_| IpcError::from(AppError::Internal("profile lock poisoned".to_string())))?;
+        upsert_profile(&mut guard, profile).map_err(IpcError::from)?;
+        guard.clone()
+    };
+    if let Some(store) = state.profile_store.get() {
+        store.save(&updated).map_err(IpcError::from)?;
+    }
+    Ok(updated)
+}
+
+#[tauri::command]
+fn import_stat_profile(
+    raw_json: String,
+    state: State<'_, OverlayRuntimeState>,
+) -> Result<Vec<StatWeightProfile>, IpcError> {
+    let parsed = parse_profile_json(&raw_json).map_err(IpcError::from)?;
+    save_stat_profile(parsed, state)
+}
+
 fn read_cursor_local(window: &WebviewWindow, state: &OverlayRuntimeState) -> Option<(f64, f64)> {
     let cursor = state.tracker.cursor_position()?;
     let origin = window.outer_position().ok()?;
@@ -659,6 +769,10 @@ pub fn run() {
                 Arc::new(HttpMarketProvider::new()),
             ));
             let trade2_client = Arc::new(Trade2Client::new(market_cache));
+            let snapshot_store = SnapshotStore::new(config_dir.clone());
+            let loaded_snapshots = snapshot_store.load();
+            let profile_store = ProfileStore::new(config_dir.clone());
+            let loaded_profiles = profile_store.load();
             let store = ConfigStore::new(config_dir);
             let loaded_settings = store.load_settings();
             let loaded_layouts = store.load_layouts();
@@ -682,6 +796,14 @@ pub fn run() {
                 };
                 let _ = runtime.market.set(market_service);
                 let _ = runtime.trade2.set(trade2_client);
+                if let Ok(mut guard) = runtime.gear_snapshots.lock() {
+                    *guard = loaded_snapshots;
+                }
+                let _ = runtime.snapshot_store.set(snapshot_store);
+                if let Ok(mut guard) = runtime.stat_profiles.lock() {
+                    *guard = loaded_profiles;
+                }
+                let _ = runtime.profile_store.set(profile_store);
             }
 
             if let Some(window) = app.get_webview_window("overlay") {
@@ -731,7 +853,14 @@ pub fn run() {
             lookup_instant_price,
             build_price_filters,
             search_trade_item,
-            open_external_url
+            open_external_url,
+            get_slot_snapshots,
+            pin_slot_snapshot,
+            clear_slot_snapshot,
+            compare_item_to_slot,
+            list_stat_profiles,
+            save_stat_profile,
+            import_stat_profile
         ])
         .run(tauri::generate_context!())
         .expect("error while running poe2-overlay");
