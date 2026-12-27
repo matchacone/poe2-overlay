@@ -186,6 +186,61 @@ export interface ConversionResult {
   updatedAt: string;
 }
 
+export interface CurrencyAmount {
+  currency: string;
+  amount: number;
+}
+
+export interface PriceFilterSelection {
+  statId: string | null;
+  label: string;
+  enabled: boolean;
+  min: number | null;
+  max: number | null;
+  kind: 'pseudo' | 'explicit' | 'implicit' | 'property';
+}
+
+export interface PriceListing {
+  price: CurrencyAmount;
+  exaltedEquivalent: number;
+  indexedAt: string;
+  accountName: string;
+  whisperAvailable: boolean;
+}
+
+export interface PriceHistogramBucket {
+  label: string;
+  minExalted: number;
+  maxExalted: number;
+  count: number;
+}
+
+export interface PriceCheckResult {
+  source: 'aggregator-cache' | 'trade2-live';
+  league: string | null;
+  queryId: string | null;
+  tradeUrl: string | null;
+  totalListings: number;
+  medianPrice: CurrencyAmount | null;
+  minPrice: CurrencyAmount | null;
+  p25Exalted: number | null;
+  p75Exalted: number | null;
+  listings: PriceListing[];
+  histogram: PriceHistogramBucket[];
+  sparkline7d: number[];
+  change7dPct: number | null;
+  liquidity: number | null;
+  fetchedAt: string;
+  isStale: boolean;
+  rateLimitNote: string | null;
+}
+
+export interface RateLimitEvent {
+  bucket: string;
+  retryAfterMs: number;
+  remaining: number;
+}
+
 export interface HotkeyBindings {
   priceCheck: string;
   currencyExchange: string;

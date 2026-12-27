@@ -3,6 +3,7 @@ import { Scale, Tag } from 'lucide-react';
 import { setOverlayInteractive } from '@/lib/ipc';
 import { useOverlayStore } from '@/lib/store';
 import { CurrencyConverterPopup } from '@/modules/currency-exchange';
+import { PriceCheckPopup } from '@/modules/price-check';
 import type { ItemMod, ParsedItem } from '@/types/contracts';
 
 function formatModBadge(mod: ItemMod): string {
@@ -234,56 +235,7 @@ export function DemoPreviewStage() {
       className="pointer-events-none flex flex-1 items-center justify-center p-6"
       data-testid="demo-preview-stage"
     >
-      {simulatedState === 'price-check' ? (
-        lastParsedItem ? (
-          <ParsedItemInspector item={lastParsedItem} mode="price-check" />
-        ) : (
-          <section
-            className="poe-panel poe-panel-elevated pointer-events-auto w-full max-w-sm p-4 text-xs"
-            data-testid="demo-preview-price-check"
-            data-hit-rect="preview-price-check"
-          >
-            <header className="mb-3 flex items-center justify-between border-b border-[var(--poe-border)] pb-2">
-              <div className="flex items-center gap-2">
-                <Tag className="h-3.5 w-3.5 text-[var(--poe-accent)]" />
-                <h2 className="poe-heading text-sm font-semibold text-[var(--poe-accent-bright)]">
-                  Dyad Crossbow
-                </h2>
-              </div>
-              <span className="rounded border border-[var(--poe-border)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--poe-text-muted)]">
-                Preview
-              </span>
-            </header>
-            <div className="poe-tabular mb-3 flex items-baseline justify-between">
-              <div>
-                <p className="text-[10px] uppercase tracking-wider text-[var(--poe-text-muted)]">
-                  Median Price
-                </p>
-                <p className="text-xl font-semibold text-[var(--poe-accent-bright)]">45.0 Ex</p>
-              </div>
-              <div className="text-right">
-                <p className="text-[10px] uppercase tracking-wider text-[var(--poe-text-muted)]">
-                  Range (p25–p75)
-                </p>
-                <p className="text-sm text-[var(--poe-text)]">35.0–60.0 Ex</p>
-              </div>
-            </div>
-            <ul className="space-y-1 border-t border-[var(--poe-border)] pt-2 text-[var(--poe-text-muted)]">
-              <li className="flex justify-between">
-                <span>+118% increased Physical Damage</span>
-                <span className="poe-tabular text-[var(--poe-accent)]">P2</span>
-              </li>
-              <li className="flex justify-between">
-                <span>+19% increased Attack Speed</span>
-                <span className="poe-tabular text-[var(--poe-accent)]">S2</span>
-              </li>
-            </ul>
-            <p className="mt-3 text-[10px] text-[var(--poe-text-muted)]">
-              Press Esc to return focus to PoE 2.
-            </p>
-          </section>
-        )
-      ) : null}
+      {simulatedState === 'price-check' ? <PriceCheckPopup /> : null}
 
       {simulatedState === 'currency-exchange' ? <CurrencyConverterPopup /> : null}
 

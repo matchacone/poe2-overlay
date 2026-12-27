@@ -13,6 +13,9 @@ import type {
   LeagueInfo,
   OverlayWindowState,
   ParsedItem,
+  PriceCheckResult,
+  PriceFilterSelection,
+  RateLimitEvent,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
@@ -174,4 +177,48 @@ export async function getCurrencyTooltips(): Promise<Record<string, CurrencyTool
     return {};
   }
   return invokeCommand<Record<string, CurrencyTooltip>>('get_currency_tooltips');
+}
+
+export async function lookupInstantPrice(
+  league: string,
+  item: ParsedItem,
+): Promise<PriceCheckResult | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invokeCommand<PriceCheckResult | null>('lookup_instant_price', { league, item });
+}
+
+export async function buildPriceFilters(item: ParsedItem): Promise<PriceFilterSelection[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invokeCommand<PriceFilterSelection[]>('build_price_filters', { item });
+}
+
+export async function searchTradeItem(
+  league: string,
+  item: ParsedItem,
+  filters: PriceFilterSelection[],
+): Promise<PriceCheckResult> {
+  return invokeCommand<PriceCheckResult>('search_trade_item', { league, item, filters });
+}
+
+export async function openExternalUrl(url: string): Promise<void> {
+  if (!isTauriRuntime()) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  await invokeCommand<void>('open_external_url', { url });
+}
+
+export async function onRateLimit(
+  handler: (payload: RateLimitEvent) => void,
+): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) {
+    return () => {};
+  }
+  return listen<RateLimitEvent>('overlay://rate-limit', (event) => {
+    handler(event.payload);
+  });
 }

@@ -12,6 +12,7 @@ import type {
   OverlayPreviewState,
   OverlayWindowState,
   ParsedItem,
+  RateLimitEvent,
   ToastPayload,
   WidgetLayout,
 } from '@/types/contracts';
@@ -33,6 +34,7 @@ interface OverlayState {
   currencyTooltips: Record<string, CurrencyTooltip>;
   converterPair: [string, string];
   leaguePromptDismissed: boolean;
+  rateLimit: RateLimitEvent | null;
   setHealth: (health: HealthStatus | null) => void;
   setWindowState: (windowState: OverlayWindowState | null) => void;
   setSettings: (settings: AppSettings | null) => void;
@@ -51,6 +53,7 @@ interface OverlayState {
   setCurrencyTooltips: (tooltips: Record<string, CurrencyTooltip>) => void;
   setConverterPair: (pair: [string, string]) => void;
   setLeaguePromptDismissed: (dismissed: boolean) => void;
+  setRateLimit: (rateLimit: RateLimitEvent | null) => void;
 }
 
 export const useOverlayStore = create<OverlayState>((set, get) => ({
@@ -70,6 +73,7 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   currencyTooltips: {},
   converterPair: ['divine', 'exalted'],
   leaguePromptDismissed: false,
+  rateLimit: null,
   setHealth: (health) => set({ health }),
   setWindowState: (windowState) => set({ windowState }),
   setSettings: (settings) => set({ settings }),
@@ -98,4 +102,5 @@ export const useOverlayStore = create<OverlayState>((set, get) => ({
   setCurrencyTooltips: (currencyTooltips) => set({ currencyTooltips }),
   setConverterPair: (converterPair) => set({ converterPair }),
   setLeaguePromptDismissed: (leaguePromptDismissed) => set({ leaguePromptDismissed }),
+  setRateLimit: (rateLimit) => set({ rateLimit }),
 }));

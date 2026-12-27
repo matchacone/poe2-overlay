@@ -120,7 +120,7 @@ describe('Item parser UI: inspector, fixture selector, and toast', () => {
     render(<App />);
 
     expect(screen.getByText('Gale Coil — Ruby Ring')).toBeInTheDocument();
-    expect(screen.getByText('+# to maximum Life')).toBeInTheDocument();
+    expect(screen.getAllByText('+# to maximum Life').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('P1')).toBeInTheDocument();
     expect(screen.getByText('S1')).toBeInTheDocument();
     expect(screen.getByText(/2\/3 Prefixes • 3\/3 Suffixes \(advanced\)/)).toBeInTheDocument();

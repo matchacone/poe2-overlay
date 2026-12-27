@@ -10,6 +10,7 @@ import {
   isTauriRuntime,
   listDemoFixtures,
   onHotkeyTriggered,
+  onRateLimit,
   onToast,
   onWindowState,
 } from '@/lib/ipc';
@@ -58,6 +59,7 @@ export function App() {
   const setLastParsedItem = useOverlayStore((s) => s.setLastParsedItem);
   const setCurrencyRates = useOverlayStore((s) => s.setCurrencyRates);
   const setCurrencyTooltips = useOverlayStore((s) => s.setCurrencyTooltips);
+  const setRateLimit = useOverlayStore((s) => s.setRateLimit);
   const toast = useOverlayStore((s) => s.toast);
   const setToast = useOverlayStore((s) => s.setToast);
   const inTauri = isTauriRuntime();
@@ -159,6 +161,7 @@ export function App() {
     let unlistenWindow: (() => void) | undefined;
     let unlistenHotkey: (() => void) | undefined;
     let unlistenToast: (() => void) | undefined;
+    let unlistenRateLimit: (() => void) | undefined;
 
     void onWindowState((ws) => {
       if (!cancelled) {
@@ -192,11 +195,20 @@ export function App() {
       unlistenToast = fn;
     });
 
+    void onRateLimit((payload) => {
+      if (!cancelled) {
+        setRateLimit(payload);
+      }
+    }).then((fn) => {
+      unlistenRateLimit = fn;
+    });
+
     return () => {
       cancelled = true;
       unlistenWindow?.();
       unlistenHotkey?.();
       unlistenToast?.();
+      unlistenRateLimit?.();
     };
   }, [
     inTauri,
@@ -208,6 +220,7 @@ export function App() {
     setHealth,
     setLastParsedItem,
     setLayouts,
+    setRateLimit,
     setSettings,
     setSimulatedState,
     setToast,
