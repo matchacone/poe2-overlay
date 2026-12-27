@@ -1,5 +1,7 @@
 pub mod aggregator;
 pub mod cache;
+pub mod rate_limiter;
+pub mod trade2;
 
 use std::future::Future;
 use std::pin::Pin;

@@ -11,6 +11,12 @@ pub enum AppError {
     Network(String),
     #[error("cache error: {0}")]
     Cache(String),
+    #[error("rate limited on '{bucket}' (retry after {retry_after_ms}ms)")]
+    RateLimited {
+        bucket: String,
+        retry_after_ms: u64,
+        remaining: u32,
+    },
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -29,6 +35,7 @@ impl From<AppError> for IpcError {
             AppError::Parse(_) => "PARSE_ERROR",
             AppError::Network(_) => "NETWORK_ERROR",
             AppError::Cache(_) => "CACHE_ERROR",
+            AppError::RateLimited { .. } => "RATE_LIMITED",
             AppError::Internal(_) => "INTERNAL_ERROR",
         };
         Self {
